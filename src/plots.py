@@ -161,7 +161,7 @@ def site_map(c77, outline, site_pts, sta_pts, links, krig_only, station_name):
         Line2D([], [], marker="^", ls="", ms=5, color="#b5b5b5", markeredgecolor="white", label=f"Other rain gauges, used for kriging ({len(krig_only)})"),
         Line2D([], [], color="#8c8c8c", lw=1, label="Gauge ↔ rain-proxy pairing")], loc="upper left")
     ax.set_title("Figure 1.1 — Pilot gauges and rain gauges (local proxies and all others used for kriging), Seine-et-Marne, EPSG:2154")
-    _finish(fig, "1.1")
+    _finish(fig, "1.1", report_width=4.6)
 
 
 def monthly_regime(q, q_med):

@@ -43,10 +43,10 @@ Five gauges of the Seine basin (Figure~\ref{fig:sites}): the regulated Seine at 
 \textbf{Two predictor sets.} The \emph{base} set is the subject's: $Q(t-1)$, $Q(t-2)$, $Q(t-7)$, the 7-day mean, the last change, the month, and the station rain at $t-2$ and over $t-8\ldots t-2$. The \emph{enriched} set adds our two extensions: \textbf{kriged rain} at each gauge (ordinary kriging of the 69 departmental rain gauges, which beats nearest-gauge and inverse-distance interpolation in cross-validation) and \textbf{upstream discharge} (Hub'Eau gauges upstream on the same river, same quality rule). Flows enter as $\log(1+Q/\text{median})$ and every model predicts the change from $t-1$, so trees are not capped by the training maximum.
 
 \begin{figure}[h]
-\begin{minipage}[c]{0.36\textwidth}\centering
+\begin{minipage}[c]{0.47\textwidth}\centering
 \includegraphics[width=\textwidth]{fig_1_1_report.pdf}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.62\textwidth}\centering
+\begin{minipage}[c]{0.51\textwidth}\centering
 \resizebox{\textwidth}{!}{\tab{tab_sites}}
 \end{minipage}
 \caption{The five river gauges, their local rain gauge (triangle) and the 65 other rain gauges used for kriging. Table: training median and thresholds (m\textsuperscript{3}/s), distance to the rain gauge, and share of the days reported above $u_{99}$ that the quality rule rejects (1995–2024).}\label{fig:sites}
@@ -151,6 +151,7 @@ The exposure is a riverside strip, largely the recent Paris Rive Gauche district
 On the 21 good-quality days (before the rise) the models are as good as or better than persistence (mean absolute error 36–44\,m\textsuperscript{3}/s against 47; random forest $-24$\,\%). Over the whole flood, an exploratory score given the doubtful values, only the random forest beats persistence (67 against 81\,m\textsuperscript{3}/s); elastic net and XGBoost do worse (93). \textbf{No model anticipates the rise}: with rain set to a monthly mean, the only signal is the river's own increase, so every forecast lags by about a day. The peak (2\,640\,m\textsuperscript{3}/s) is 1.7 times the largest training flow at Paris; elastic net and XGBoost under-predict the rise, the random forest follows it best. The predicted flows cannot redraw the envelope: no validated discharge–extent relation is available.
 
 % ======================================================================================================
+\clearpage
 \section{Decision memo}
 
 \textbf{What the model can support.} A one-day-ahead forecast of daily discharge that beats persistence by 15–20\,\%, and an alarm that anticipates one third (subject predictors) to one half (with upstream data) of the moderate high-flow episodes ($Y_{95}$). It is a screening tool for the next day, not a flood warning: it says nothing about water levels, extent or damage.
