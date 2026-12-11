@@ -1,7 +1,0 @@
-site,upstream_gauge,catchment_km2,position,valid_train,valid_val,valid_test,median_train_m3s
-Seine – Paris,La Seine à Alfortville (F4900001),30800.0,Seine upstream of the Marne confluence,0.9827515400410678,1.0,1.0,158.836
-Seine – Paris,La Marne à Noisiel et à Gournay-sur-Marne (F6640001),12598.0,Marne upstream of the confluence,0.9618069815195072,0.9906900328587076,0.7235905856595511,76.289
-Loing – Épisy,Le Loing à Châlette-sur-Loing (F4220002),2300.0,about 60 km upstream,0.944558521560575,0.9200438116100766,0.7372742200328407,7.4815000000000005
-Grand Morin – Pommeuse,Le Grand Morin à Meilleray (F6520001),336.0,upper Grand Morin,0.5535934291581108,0.9687842278203724,0.7843459222769568,1.488
-Lunain – Épisy,Le Lunain à Paley (F4380001),163.0,upper Lunain,0.8431211498973306,0.9934282584884995,0.9950738916256158,0.364
-Yerres – Courtomer,none (no usable gauge upstream),,–,,,,

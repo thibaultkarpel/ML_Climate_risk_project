@@ -1,4 +1,0 @@
-record,train_rows,train_days_above_u95,train_days_above_u99
-Baseline,33761,1534,305
-"A: validated, any qualification",36490,1990,531
-B: all reported values,36490,1990,531

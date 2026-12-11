@@ -1,9 +1,0 @@
-item,exposed,total,alt,share
-Buildings (unique BD TOPO objects),152,4245,135.0,0.03580683156654888
-  residential or mixed,130,4041,113.0,0.03217025488740411
-    also hosting a public facility,9,79,,0.11392405063291139
-    with a commercial use (BD TOPO),38,1315,,0.028897338403041824
-  public facility only,22,204,22.0,0.10784313725490197
-Shops and services (BDCom 2023),122,2560,143.0,0.04765625
-  distinct address points,104,1657,,0.0627640313820157
-Public facilities (points),48,369,50.0,0.13008130081300814
