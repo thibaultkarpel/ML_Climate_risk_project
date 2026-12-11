@@ -112,6 +112,30 @@ def settings_table(rs):
                               alarm_cutoff=r.cutoffs[(k, n)]) for r in rs for k in THRESHOLDS for n in LEARNED])
 
 
+def miss_diagnosis(panel, te, ep_store, rows, early=EARLY_DAYS):
+    """Why are test episodes missed? For each missed episode: no forecast could be issued in its window
+    [onset − early, end] (an input of the base set missing, typically a rejected discharge value), or a forecast was
+    issued but stayed below the cut-off. Also counts the floods that are not labelled at all in the test period:
+    runs of days whose *reported* discharge exceeds the threshold but whose value was rejected."""
+    scored = te.groupby("code_site").date.apply(set).to_dict()
+    out = []
+    for fs, n in rows:
+        for k in THRESHOLDS:
+            ev = ep_store[(fs, k, n)]
+            miss = ev[~ev.detected]
+            no_fc = sum(not any(d in scored.get(r.code_site, ()) for d in pd.date_range(r.onset - pd.Timedelta(days=early), r.end))
+                        for r in miss.itertuples())
+            out.append(dict(threshold=f"Y{k}", features=fs, model=n, episodes=len(ev), missed=len(miss),
+                            missed_no_forecast=no_fc, missed_below_cutoff=len(miss) - no_fc))
+    t = pd.DataFrame(out)
+    p = panel.loc[panel.split.eq("test")]
+    hidden = {}
+    for k in THRESHOLDS:
+        flag = p.q_m3s.isna() & (p.q_reported_m3s > p[f"u{k}"])
+        hidden[f"Y{k}"] = sum(len(runs_of(g.set_index("date").f.astype(bool))) for _, g in p.assign(f=flag).groupby("code_site"))
+    return t.assign(rejected_flood_runs=t.threshold.map(hidden))
+
+
 def with_cutoff(r, va, beta):
     """Copy of a classifier result whose learned-model alarms use the cut-off maximising validation F_beta."""
     out = SimpleNamespace(**vars(r)); out.alarms, out.cutoffs = dict(r.alarms), {}

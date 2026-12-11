@@ -58,6 +58,14 @@ def model_label(fs, m):
     return SHORT[m] if fs == "–" else f"{SHORT[m]}"
 
 
+def sites():
+    t, b = read("sites"), read("rejection_bias").set_index("code_site")
+    rows = [[r.site.replace("–", "--"), n(r.catchment_km2), f(r.median_m3s, 1 if r.median_m3s < 10 else 0), f(r.u95_m3s, 1 if r.u95_m3s < 100 else 0),
+             f(r.u99_m3s, 1 if r.u99_m3s < 100 else 0), r["rain proxy"].split(" (")[1].rstrip(")"), pct(b.loc[r.code, "rejected > u99"])]
+            for _, r in t.iterrows()]
+    write("tab_sites", r"Gauge & km$^2$ & Median & $u_{95}$ & $u_{99}$ & Rain gauge & Rejected", rows, "lrrrrrr")
+
+
 def regression():
     t = read("reg_test")
     rows, mids = [], []
@@ -141,5 +149,5 @@ def appendix():
 
 
 if __name__ == "__main__":
-    regression(); classification(); exposure(); flood1910(); appendix()
+    sites(); regression(); classification(); exposure(); flood1910(); appendix()
     print("tables written to", OUT)

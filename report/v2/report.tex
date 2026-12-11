@@ -11,6 +11,7 @@
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
+\usepackage[section]{placeins}   % figures stay in their section
 
 \definecolor{ink}{HTML}{1b64be}
 \titleformat{\section}{\large\sffamily\bfseries\color{ink}}{\thesection}{0.6em}{}
@@ -37,14 +38,26 @@
 % ======================================================================================================
 \section{Data and forecast setup}
 
-Five gauges of the Seine basin: the regulated Seine at Paris and four tributaries in Seine-et-Marne. Discharge (Hub'Eau, daily mean) is kept only when \emph{validated and good}. This filter is not neutral: at three tributaries, 48–66\,\% of the days \emph{reported} above $u_{99}$ are rejected, so the worst floods are under-represented. Splits are chronological: training 1995–2014, validation 2015–2019 (all choices), test 2020–2024 (scored once). The forecast is issued at 00:00 on day $t$: the latest flow is $Q(t-1)$ and, since a Météo-France rain day ends at 06:00 the next morning, the latest rain is dated $t-2$ (checked by a leakage test).
+Five gauges of the Seine basin (Figure~\ref{fig:sites}): the regulated Seine at Paris and four tributaries in Seine-et-Marne, from 43\,800 to 252\,km\textsuperscript{2}. Discharge (Hub'Eau, daily mean) is kept only when \emph{validated and good}. This filter is not neutral: at three tributaries, about half to two thirds of the days \emph{reported} above $u_{99}$ are rejected, so the worst floods are under-represented in both training and evaluation. Splits are chronological: training 1995–2014, validation 2015–2019 (all choices), test 2020–2024 (scored once). The forecast is issued at 00:00 on day $t$: the latest flow is $Q(t-1)$ and, since a Météo-France rain day ends at 06:00 the next morning, the latest rain is dated $t-2$ (checked by a leakage test).
 
 \textbf{Two predictor sets.} The \emph{base} set is the subject's: $Q(t-1)$, $Q(t-2)$, $Q(t-7)$, the 7-day mean, the last change, the month, and the station rain at $t-2$ and over $t-8\ldots t-2$. The \emph{enriched} set adds our two extensions: \textbf{kriged rain} at each gauge (ordinary kriging of the 69 departmental rain gauges, which beats nearest-gauge and inverse-distance interpolation in cross-validation) and \textbf{upstream discharge} (Hub'Eau gauges upstream on the same river, same quality rule). Flows enter as $\log(1+Q/\text{median})$ and every model predicts the change from $t-1$, so trees are not capped by the training maximum.
+
+\begin{figure}[h]
+\begin{minipage}[c]{0.36\textwidth}\centering
+\includegraphics[width=\textwidth]{fig_1_1_report.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.62\textwidth}\centering
+\resizebox{\textwidth}{!}{\tab{tab_sites}}
+\end{minipage}
+\caption{The five river gauges, their local rain gauge (triangle) and the 65 other rain gauges used for kriging. Table: training median and thresholds (m\textsuperscript{3}/s), distance to the rain gauge, and share of the days reported above $u_{99}$ that the quality rule rejects (1995–2024).}\label{fig:sites}
+\end{figure}
 
 % ======================================================================================================
 \section{Part 1 — Forecasting daily discharge}
 
-Four models: persistence $\hat Q(t)=Q(t-1)$, elastic net, random forest and XGBoost, tuned on validation. Errors are divided by each site's median (all days) or $u_{95}$ (high-flow days) and averaged with equal site weights; \emph{skill} is the reduction of nMAE relative to persistence.
+Four models: persistence $\hat Q(t)=Q(t-1)$, elastic net, random forest and XGBoost, tuned on validation.
+
+\textbf{Metrics.} Sites differ by a factor 400 in flow, so errors are made comparable before averaging the five sites with equal weights: $\mathrm{nMAE}=\mathrm{MAE}/\text{median}$ on all days, and $\mathrm{nMAE}_{\text{high}}=\mathrm{MAE}/u_{95}$ on high-flow days ($Q>u_{95}$); nRMSE likewise. The \emph{skill} $=1-\mathrm{nMAE}_{\text{model}}/\mathrm{nMAE}_{\text{persistence}}$ is the share of persistence's error that the model removes (0: no better than persistence). We do not report $R^2$: daily flow is so autocorrelated that persistence alone reaches $R^2=0.58$–$0.98$ depending on the site (0.98 at Paris), so $R^2$ mostly measures the river's memory; the skill measures the same improvement against the right baseline.
 
 \begin{table}[h]\centering
 \caption{Test errors, 2020–2024. High: days with $Q>u_{95}$.}\label{tab:reg}
@@ -67,7 +80,7 @@ Four models: persistence $\hat Q(t)=Q(t-1)$, elastic net, random forest and XGBo
 % ======================================================================================================
 \section{Part 2 — Detecting high-flow events}
 
-Labels $Y_{95}$, $Y_{99}$: $Q(t)$ above the training 95th / 99th percentile. Classifiers add the log distance between $Q(t-1)$ and the threshold; the alarm cut-off maximises F1 on validation and is then frozen (F2, which favours recall, in Appendix Table~\ref{tab:cut}).
+\textbf{Labels.} For each site, $u_{95}$ and $u_{99}$ are the 95th and 99th percentiles of the valid training discharge (1995–2014), frozen (Figure~\ref{fig:sites}). $Y_{95}(t)=1$ if $Q(t)>u_{95}$, and likewise $Y_{99}$; the label is missing, not 0, when $Q(t)$ is missing. These are high-flow proxies, not flood labels: $u_{99}$ is exceeded about 3.6 days a year, often on consecutive days of one flood. Classifiers use the Part 1 predictors plus the log distance between $Q(t-1)$ and the threshold; the alarm cut-off maximises F1 on validation and is then frozen (F2, which favours recall, in Appendix Table~\ref{tab:cut}).
 
 \textbf{Days are not independent events.} Most exceedance days follow another exceedance day, so daily scores flatter persistence. We therefore score \emph{episodes}: runs of exceedance days, merged when less than 7 days apart (a flood dipping below the threshold for a day is one flood). An episode is \emph{detected} if an alarm falls between two days before its onset and its end, and \emph{anticipated} if the first alarm comes on or before its first day — which persistence can never do.
 
@@ -84,6 +97,7 @@ Labels $Y_{95}$, $Y_{99}$: $Q(t)$ above the training 95th / 99th percentile. Cla
 \begin{itemize}
 \item \textbf{At $Y_{95}$ every model beats persistence} on every year-block bootstrap resample (PR-AUC +0.10 to +0.15 for the trees). Base XGBoost anticipates 34\,\% of the 64 episodes, the enriched one 48\,\%, at the cost of 17–21 false-alarm episodes against 12 for persistence.
 \item \textbf{$Y_{99}$ cannot rank the models}: 13 test episodes, and the 90\,\% intervals of the PR-AUC gain include zero for every model.
+\item \textbf{Missed episodes are often missing data.} Of the 24 $Y_{95}$ episodes missed by base XGBoost, 11 had no forecast at all: a discharge value of the input days had been rejected (3 of 8 at $Y_{99}$). And the test period holds 73 runs of days \emph{reported} above $u_{95}$ but rejected, more than the 64 labelled episodes: the largest floods are partly invisible to both training and evaluation.
 \item \textbf{Rebalancing does not help.} SMOTE, undersampling and class weights (training only) never improve PR-AUC ($-0.07$ to $+0.01$) and inflate probabilities unless corrected (Appendix Table~\ref{tab:rebal}). Exceedance days are consecutive days of the same few floods: interpolating between them adds no information, and the cut-off already absorbs the class imbalance.
 \end{itemize}
 
@@ -93,10 +107,10 @@ Labels $Y_{95}$, $Y_{99}$: $Q(t)$ above the training 95th / 99th percentile. Cla
 We overlay the 1910 flood envelope (PHEC) with recent inventories (BD TOPO buildings, BDCom 2023 shops, Apur facilities), in Lambert-93. A building is exposed if its footprint intersects the envelope; it is counted once even with several uses. Shops are points: several can share an address. This is a \emph{potential present-day exposure} to a 1910-type flood, not the 1910 damage.
 
 \begin{figure}[h]
-\begin{minipage}[c]{0.47\textwidth}\centering
+\begin{minipage}[c]{0.5\textwidth}\centering
 \includegraphics[width=\textwidth]{fig_5_1_report.pdf}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.5\textwidth}\centering
+\begin{minipage}[c]{0.48\textwidth}\centering
 \tab{tab_exposure}\\[6pt]
 \tab{tab_shops}
 \end{minipage}
@@ -108,7 +122,7 @@ The exposure is a riverside strip, largely the recent Paris Rive Gauche district
 \textbf{The 1910 flood.} We applied the \emph{frozen} base model (no refitting) to January–February 1910 at Paris-Austerlitz, with each day's rain replaced by its month's training mean.
 
 \begin{figure}[ht]\centering
-\includegraphics[width=0.92\textwidth]{fig_5_2_report.pdf}
+\includegraphics[width=\textwidth]{fig_5_2_report.pdf}
 \caption{1910 at Paris-Austerlitz: observed discharge, persistence and model forecasts (bottom: forecast error). Grey: target or one of the seven input days of doubtful quality.}\label{fig:1910}
 \end{figure}
 
@@ -128,7 +142,7 @@ On the 21 good-quality days (before the rise) the models are as good as or bette
 \begin{itemize}
 \item \emph{Rare floods.} $Y_{99}$ episodes are too few (13 in five years) to tell any model from persistence; beyond two days ahead the skill on high flows vanishes.
 \item \emph{Unprecedented floods.} On the 1910 flood the models lag the rise like persistence: without rain observations and upstream flows, a rise is only seen once it has begun.
-\item \emph{Biased records.} The quality filter removes many flood days. Adding the lower-quality values to training brings 30\,\% more $Y_{95}$ days but no reliable gain (Appendix Table~\ref{tab:qual}): they cannot repair the evaluation, which must stay on clean data.
+\item \emph{Missing data, not only model error.} Almost half of the missed $Y_{95}$ episodes had no forecast because an input value was rejected, and more flood runs were rejected than labelled in the test period. The quality filter removes many flood days. Adding the lower-quality values to training brings 30\,\% more $Y_{95}$ days but no reliable gain (Appendix Table~\ref{tab:qual}): they cannot repair the evaluation, which must stay on clean data.
 \end{itemize}
 
 \textbf{What we tested, and what it changed.}

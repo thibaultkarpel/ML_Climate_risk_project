@@ -16,6 +16,7 @@ from .config import (BLUES, CLS_MODELS, FLOW_CLASSES, MODEL_COLOR, REBAL_VARIANT
 from .kriging import VARIO_MODELS
 from .metrics import LEAD_CATS, alarm_metrics, lead_category
 
+REPORT_WIDTH_IN = 7.5   # the report figure is drawn at about the A4 text width, so 9 pt text prints at ~8 pt
 LEAD_COLORS = ["#0e3d7e", "#2370cd", "#84b9f3", "#cce3fd", "#e3e3e3"]
 SITE_NAMES = [SITE_SHORT[s] for s in SITE_ORDER]
 
@@ -36,7 +37,10 @@ def _finish(fig, fig_id):
         fig._suptitle.set_text("")
     for ax, tl, tc in saved:
         ax.set_title("" if single else strip(tl), loc="left"); ax.set_title("" if single else strip(tc), loc="center")
+    size = fig.get_size_inches()
+    fig.set_size_inches(size * min(1.0, REPORT_WIDTH_IN / size[0]))      # printed at text width: fonts stay readable
     fig.savefig(out / f"{stem}_report.pdf", bbox_inches="tight")
+    fig.set_size_inches(size)
     if sup:
         fig._suptitle.set_text(sup)
     for ax, tl, tc in saved:

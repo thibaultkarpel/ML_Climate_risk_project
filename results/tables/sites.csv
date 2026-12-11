@@ -1,0 +1,6 @@
+site,code,catchment_km2,median_m3s,u95_m3s,u99_m3s,mean_specific_l_s_km2,u99 / median,rain proxy,regulation (Hub'Eau local influence)
+Seine – Paris,F7000001,43800,221.0,857.730999999999,1110.98496,7.2457845848999405,5.027081266968326,Torcy (21 km),"Strong all season (code 3): four upstream reservoir lakes (Yonne, Seine, Marne, Aube — last in 1990); pre-1990 series deactivated"
+Loing – Épisy,F4390001,3900,13.398,60.12059999999987,94.43552000000001,5.070980220593205,7.048478877444396,Nemours (9 km),None / low (code 1)
+Grand Morin – Pommeuse,F6550001,770,3.053,17.326299999999996,31.141279999999984,6.707056399690961,10.200222731739268,Boissy-Le-Chat (9 km),None / low (code 1)
+Yerres – Courtomer,F4740001,429,0.376,6.528749999999999,11.531739999999981,3.042106561545007,30.669521276595695,Courpalay (5 km),Low flows only (code 2)
+Lunain – Épisy,F4380002,252,0.6,1.69345,2.586720000000001,2.838214755727446,4.311200000000002,Nemours (8 km),"Code 0 (unknown) but comment: Eau de Paris abstractions upstream, probably low-to-moderate effect on floods"
