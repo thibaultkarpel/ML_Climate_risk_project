@@ -1,0 +1,6 @@
+site,years used,excluded (incomplete / censored),ξ (shape),Q10 [90% CI],Q100 [90% CI],daily u99,T of u99 as annual max (yr),largest annual max 2015–2024,its implied T (yr)
+Seine – Paris,19,0 / 0,-0.03230650059427479,"1,477 [1,317–1,587]","2,058 [1,727–2,301]",1110.98496,2.8884775366013677,"1,745.5 (2015/16)",28
+Loing – Épisy,13,0 / 6,0.08345989605684126,138 [108–153],208 [160–227],94.43552000000001,2.1814330513608735,447.2 (2015/16),"> 1,000 (beyond any credible extrapolation)"
+Grand Morin – Pommeuse,14,3 / 2,0.10660772862232204,74 [54–90],129 [93–148],31.141279999999984,1.4471718775691782,39.0 (2020/21),2
+Yerres – Courtomer,5,8 / 6,,not fitted,not fitted (< 10 usable years),11.531739999999981,,27.4 (2023/24),–
+Lunain – Épisy,9,1 / 9,,not fitted,not fitted (< 10 usable years),2.586720000000001,,2.6 (2017/18),–

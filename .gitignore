@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data: supplied by the course or downloaded by the code, never versioned
+data-raw/
+data-processed/
+
+# Course material and local binaries
+2203539bb07f6835605073898e0e277e.pdf
+tectonic.exe
+
+# LaTeX by-products
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# OS / editors
+.DS_Store
+.claude/
+.vscode/

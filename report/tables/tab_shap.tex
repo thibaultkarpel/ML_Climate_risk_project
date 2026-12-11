@@ -1,0 +1,22 @@
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{HGB regressor} & \multicolumn{3}{c}{Classifier $Y_{95}$} & \multicolumn{3}{c}{Classifier $Y_{99}$} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Predictor & group & rank & share & $\rho$ & rank & share & $\rho$ & rank & share & $\rho$ \\
+\midrule
+\texttt{lhrain17\_lag1} & Hourly rain & 1 & 19\% & +0.58 & 3 & 9\% & +0.75 & 2 & 9\% & +0.47 \\
+\texttt{lq\_lag2} & Flow & 2 & 10\% & -0.91 & 13 & 2\% & +0.47 & 22 & 1\% & -0.19 \\
+\texttt{lup\_change1} & Upstream & 3 & 10\% & +0.90 & 5 & 5\% & +0.90 & 9 & 5\% & +0.71 \\
+\texttt{lq\_lag1} & Flow & 4 & 9\% & -0.44 & 1 & 28\% & +0.80 & 1 & 14\% & +0.53 \\
+\texttt{site\_cat} & Site & 5 & 9\% & -- & 6 & 4\% & -- & 10 & 4\% & -- \\
+\texttt{lhrain6\_lag1} & Hourly rain & 6 & 9\% & +0.70 & 9 & 3\% & +0.76 & 5 & 8\% & +0.77 \\
+\texttt{lq\_change1} & Flow & 7 & 6\% & +0.03 & 22 & 1\% & +0.53 & 13 & 3\% & +0.60 \\
+\texttt{eff\_sum90} & Wetness & 8 & 4\% & +0.87 & 8 & 4\% & +0.80 & 3 & 9\% & +0.55 \\
+\texttt{et0\_sum30} & Wetness & 9 & 4\% & -0.82 & 4 & 5\% & -0.82 & 8 & 6\% & -0.80 \\
+\texttt{lkrain\_sum3} & Rain & 10 & 3\% & -0.47 & 21 & 1\% & +0.55 & 19 & 2\% & -0.68 \\
+\texttt{lkrain\_lag2} & Rain & 11 & 3\% & +0.64 & 11 & 3\% & +0.84 & 14 & 3\% & +0.20 \\
+\texttt{eff\_sum30} & Wetness & 12 & 2\% & +0.85 & 16 & 1\% & +0.75 & 21 & 1\% & +0.02 \\
+\texttt{gap95} & Flow &  & &  & 2 & 16\% & +0.54 &  & &  \\
+\texttt{gap99} & Flow &  & &  &  & &  & 4 & 8\% & +0.17 \\
+\bottomrule
+\end{tabular}

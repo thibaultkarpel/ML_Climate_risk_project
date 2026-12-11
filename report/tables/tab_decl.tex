@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrr}
+\toprule
+ & PR-AUC & Event recall & Alarm by onset & False-alarm \\
+Model & \multicolumn{3}{c}{all episodes / declustered} & episodes \\
+\midrule
+\multicolumn{5}{l}{\textit{Y$_{95}$: 105 test episodes, 64 after declustering}} \\
+\quad Persistence & 0.77 / 0.70 & 47\% / 56\% & 11\% / 0\% & 12 \\
+\quad Logistic & 0.83 / 0.79 & 50\% / 62\% & 34\% / 39\% & 19 \\
+\quad HGB classifier & 0.91 / 0.90 & 55\% / 66\% & 39\% / 41\% & 17 \\
+\quad Random forest & 0.89 / 0.88 & 53\% / 64\% & 32\% / 33\% & 15 \\
+\quad HGB classifier, declustered training & 0.91 / 0.91 & 53\% / 66\% & 38\% / 44\% & 19 \\
+\multicolumn{5}{l}{\textit{Y$_{99}$: 17 test episodes, 13 after declustering}} \\
+\quad Persistence & 0.77 / 0.79 & 41\% / 54\% & 0\% / 0\% & 1 \\
+\quad Logistic & 0.54 / 0.56 & 41\% / 54\% & 24\% / 31\% & 14 \\
+\quad HGB classifier & 0.80 / 0.81 & 41\% / 54\% & 29\% / 38\% & 6 \\
+\quad Random forest & 0.88 / 0.90 & 41\% / 54\% & 12\% / 15\% & 0 \\
+\quad HGB classifier, declustered training & 0.77 / 0.78 & 41\% / 54\% & 35\% / 46\% & 7 \\
+\bottomrule
+\end{tabular}

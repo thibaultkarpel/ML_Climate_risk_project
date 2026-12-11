@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{$Y_{95}$} & \multicolumn{3}{c}{$Y_{99}$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Variant (tuned ratio $Y_{95}$, $Y_{99}$) & PR-AUC & P($\Delta>0$) & Brier Skill Score, raw / corr. & PR-AUC & P($\Delta>0$) & Brier Skill Score, raw / corr. \\
+\midrule
+No rebalancing & 0.913 & -- & +0.74 & 0.851 & -- & +0.63 \\
+SMOTE 1:1 (1, 1) & 0.905 & 8\% & +0.39 / +0.72 & 0.804 & 3\% & +0.28 / +0.56 \\
+SMOTE, ratio tuned (0.25, 0.1) & 0.913 & 49\% & +0.66 / +0.74 & 0.832 & 12\% & +0.57 / +0.58 \\
+Borderline-SMOTE, ratio tuned (0.1, 0.25) & 0.913 & 49\% & +0.72 / +0.74 & 0.841 & 28\% & +0.53 / +0.61 \\
+Random undersampling, ratio tuned (0.1, 0.1) & 0.900 & 4\% & +0.72 / +0.73 & 0.856 & 63\% & +0.21 / +0.60 \\
+Balanced class weights & 0.899 & 2\% & +0.41 / +0.72 & 0.834 & 20\% & +0.52 / +0.48 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,51 @@
+predictors,split,site,skill,skill_high
+Selected set,validation,Seine – Paris,0.1055183350145874,0.10985399266268836
+Selected set,validation,Loing – Épisy,0.3040667022819613,0.3467275433235415
+Selected set,validation,Grand Morin – Pommeuse,0.14147884902749552,0.17488537551981032
+Selected set,validation,Yerres – Courtomer,0.1465587937282733,0.08806666375548733
+Selected set,validation,Lunain – Épisy,0.1300260929853092,0.363400633333128
+Selected set,test,Seine – Paris,0.14107122367736957,0.26695070870415294
+Selected set,test,Loing – Épisy,0.30297284916546874,0.3752240043324201
+Selected set,test,Grand Morin – Pommeuse,0.07844570815273189,0.10710360957445064
+Selected set,test,Yerres – Courtomer,0.15750059748792078,0.09717355856493382
+Selected set,test,Lunain – Épisy,0.11460937998068765,0.17878810337843365
++ upstream discharge,validation,Seine – Paris,0.1399061641586089,0.17880910247761883
++ upstream discharge,validation,Loing – Épisy,0.39429293590807013,0.4401686195032709
++ upstream discharge,validation,Grand Morin – Pommeuse,0.22522596272128226,0.21174840668896533
++ upstream discharge,validation,Yerres – Courtomer,0.14464120739421982,0.08866287229303749
++ upstream discharge,validation,Lunain – Épisy,0.20597042727240744,0.4083837885578173
++ upstream discharge,test,Seine – Paris,0.11658001344928615,0.2410355837175988
++ upstream discharge,test,Loing – Épisy,0.47331989339123215,0.6228383542946523
++ upstream discharge,test,Grand Morin – Pommeuse,0.18683680884768372,0.17664927988625
++ upstream discharge,test,Yerres – Courtomer,0.1454889162931764,0.08631521974783096
++ upstream discharge,test,Lunain – Épisy,0.23133932431757565,0.30102532830057105
++ hourly rain to 23:00,validation,Seine – Paris,0.05286421641155781,-0.30892397625759016
++ hourly rain to 23:00,validation,Loing – Épisy,0.28492384356755807,0.23178320466808278
++ hourly rain to 23:00,validation,Grand Morin – Pommeuse,0.31719384258836614,0.27080716852312026
++ hourly rain to 23:00,validation,Yerres – Courtomer,0.3740765607743167,0.339426275548677
++ hourly rain to 23:00,validation,Lunain – Épisy,0.2320831862386672,0.3725081914349011
++ hourly rain to 23:00,test,Seine – Paris,0.12985821976123846,-0.012705766348709568
++ hourly rain to 23:00,test,Loing – Épisy,0.3305992540409671,0.23031240951637832
++ hourly rain to 23:00,test,Grand Morin – Pommeuse,0.30786544786803505,0.27959123196127567
++ hourly rain to 23:00,test,Yerres – Courtomer,0.3405452625595231,0.28243991235655963
++ hourly rain to 23:00,test,Lunain – Épisy,0.22698018836551181,0.30608850853619296
++ ET / effective rain / API,validation,Seine – Paris,0.018743798465642114,-0.3521538675394691
++ ET / effective rain / API,validation,Loing – Épisy,0.24880669566540248,0.2547926156194812
++ ET / effective rain / API,validation,Grand Morin – Pommeuse,0.12814263901560274,0.142198362297292
++ ET / effective rain / API,validation,Yerres – Courtomer,0.1473840821432465,0.07020443552285804
++ ET / effective rain / API,validation,Lunain – Épisy,0.12886862612282435,0.325546762973388
++ ET / effective rain / API,test,Seine – Paris,0.15655647003602546,0.2159023826315919
++ ET / effective rain / API,test,Loing – Épisy,0.3153988048332502,0.3865042164469803
++ ET / effective rain / API,test,Grand Morin – Pommeuse,0.056176500949707275,0.08603475235776703
++ ET / effective rain / API,test,Yerres – Courtomer,0.1453382823783721,0.06808947533844845
++ ET / effective rain / API,test,Lunain – Épisy,0.13963335446262493,0.242359629810452
++ all three groups,validation,Seine – Paris,0.11410381091324051,-0.19245830529233898
++ all three groups,validation,Loing – Épisy,0.3914084665358363,0.322410278000706
++ all three groups,validation,Grand Morin – Pommeuse,0.37284627594537934,0.36054341066125195
++ all three groups,validation,Yerres – Courtomer,0.39345213469726836,0.3315368427621401
++ all three groups,validation,Lunain – Épisy,0.34287877297935143,0.41315016783044733
++ all three groups,test,Seine – Paris,0.11799047054073963,0.034752484144034645
++ all three groups,test,Loing – Épisy,0.48950014393527497,0.4579409899716328
++ all three groups,test,Grand Morin – Pommeuse,0.38739147294182097,0.32277680925963215
++ all three groups,test,Yerres – Courtomer,0.3777104840980282,0.3228656626427663
++ all three groups,test,Lunain – Épisy,0.35695658357628146,0.44322565477183984

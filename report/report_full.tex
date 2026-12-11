@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+% Compile with:  tectonic report.tex      (figures/tables are produced by build_report_assets.py)
+\usepackage{fontspec}
+\usepackage[a4paper,margin=2cm,top=1.8cm,bottom=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\setlist{nosep,leftmargin=1.2em}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\floatsep}{6pt}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.75}
+\graphicspath{{figures/}}
+\newcommand{\uu}[1]{u_{#1}}
+\newcommand{\nmae}{\mathrm{nMAE}}
+
+\title{\vspace{-8mm}\textbf{Anticipating high river flows in the Seine basin}\\[2pt]
+\large Data challenge --- Machine Learning for Climate Risk}
+\author{[Student name 1] \and [Student name 2]}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-6mm}
+
+\begin{abstract}
+\noindent We ask whether unusually high daily river discharge can be anticipated from past hydrometeorological observations. On five Seine-basin gauges (1995--2024) we forecast the next day's mean discharge and the exceedance of site-specific 95th/99th percentiles, with strictly chronological validation. Replacing each site's single rain gauge by \textbf{ordinary kriging} of all Seine-et-Marne gauges fills the rain gaps and is the most useful improvement. Tree ensembles (random forest, gradient boosting) reduce the error of persistence by about 15\%, and a P95 alarm anticipates about a third of high-flow episodes (11\% for persistence; 36\% against none once nearby episodes are merged into independent events). Forward selection shows that four to six predictors carry almost all the skill. Rebalancing the training set (SMOTE and variants) does not help. Adding hourly rain up to midnight, upstream discharge and evapotranspiration lowers the error further, to 21\% of the median, and alarms half of the P95 episodes by onset, except at the regulated Seine at Paris. Rare P99 events remain too few (17 test episodes) for firm conclusions, and over half of the reported P99 days are rejected by the quality filter at three sites; these lower-quality values extend the forecasts to 8\% more days when used as inputs, but do not reliably improve the models when used as training targets.
+\end{abstract}
+
+\section{Question, scope and data}
+
+An insurer and local authorities want to know \emph{whether high river flows can be anticipated}. We follow two stages: forecast a physical indicator (daily discharge), then detect rare high-flow days. The pilot covers five gauges of the Seine basin (Table~\ref{tab:sites}): the regulated Seine at Paris and four tributaries in Seine-et-Marne. All results are \textbf{retrospective skill on revised archives}, not operational forecasts.
+
+\textbf{Data.} Daily mean discharge (Hub'Eau, \texttt{QmnJ}, m$^3$/s) is kept only when \emph{validated} and \emph{good}. Daily rainfall (Météo-France, mm, day $d$ covering 06:00 $d$ to 06:00 $d{+}1$) comes from the supplied local proxies and, for kriging, from the full departmental file (69 gauges; same source, checksum identical to the manifest). Tables are kept separate (river, rain, model panel) and joined with explicit cardinality checks (Appendix~\ref{app:dict}).
+
+\textbf{Audit.} Table~\ref{tab:sites} summarises the main findings. (i) Rejection is concentrated on floods: at the Grand Morin, Yerres and Lunain, 48--66\% of the days whose \emph{reported} flow exceeds the training $\uu{99}$ are rejected, against 3--19\% of all days, including the June 2016 peaks of the Yerres and Lunain and the Grand Morin's October 2024 flood (reported 122 m$^3$/s, above any valid value). The valid record therefore \emph{under-samples extremes}: thresholds are biased low and the worst floods cannot be evaluated. (ii) Paris has no valid data in 2020 and the Grand Morin keeps only 28\% of test days. (iii) The two rain proxies of the Grand Morin and Yerres stop in 2016 and 2021, and the departmental network shrinks from 53 to 18 active gauges.
+
+\begin{table}[t]
+\centering\small
+\caption{Site audit. Rejection shares are counted over all 30 years (1995--2024): over all days, and over the days whose \emph{reported} value exceeds $\uu{99}$ (frozen on valid 1995--2014 data).}
+\label{tab:sites}
+\resizebox{\textwidth}{!}{\input{tables/tab_sites.tex}}
+\end{table}
+
+\textbf{Rainfall interpolation.} Following the geostatistics part of the course, we pooled an experimental variogram over 2\,613 wet training days, each day standardised by its spatial standard deviation (ordinary-kriging weights depend on the variogram's shape, not its sill). Spherical, exponential and Gaussian models with a nugget were fitted by least squares; the exponential model fits best (nugget $\approx$ 16\% of the sill), and directional variograms show no marked anisotropy (Figure~\ref{fig:krig}b). Ordinary kriging (unknown constant daily mean, $\sum\lambda_i=1$, gauges within 50 km) is then compared with nearest-neighbour and inverse-distance interpolation by leave-one-station-out cross-validation on 2015--2019, days not used for the variogram (Table~\ref{tab:cv}). Kriging is the most accurate. Its apparent underestimation of heavy rain (days \emph{recorded} $\geq$10 mm) is mostly a selection effect: on days it \emph{predicts} $\geq$10 mm it is unbiased ($+0.02$ mm), though it cannot reproduce a peak seen by a single gauge. Kriged rainfall at each river gauge is available on 100\% of days, against 0\% (Grand Morin) and 27\% (Yerres) for the station proxy in the test period. It remains a \emph{local} estimate, not an upstream-catchment average.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.43\textwidth}\centering\includegraphics[width=\linewidth]{fig_1_1.pdf}\\[-1pt]{\footnotesize (a)}\end{minipage}\hfill
+\begin{minipage}[b]{0.53\textwidth}\centering\includegraphics[width=\linewidth]{fig_1_7.pdf}\\[-1pt]{\footnotesize (b)}\end{minipage}
+\caption{(a) River gauges (coloured), supplied rain proxies (dark triangles, with distance) and the 65 other Seine-et-Marne rain gauges used for kriging (small grey triangles). (b) Pooled, standardised experimental variogram of daily rainfall (training days) with fitted models; the exponential model is retained.}
+\label{fig:krig}
+\end{figure}
+
+\section{Part 1 --- Forecasting daily discharge}
+
+\textbf{Forecast definition.} For site $s$ and day $t$, the forecast is issued at 00:00 UTC on $t$ and predicts the daily mean $Q(s,t)$ using only completed earlier periods: flows $Q(t{-}1)$, $Q(t{-}2)$, $Q(t{-}7)$, trailing 7- and 30-day means, the change $\log Q(t{-}1)-\log Q(t{-}2)$, and rain dated $t{-}2$ or earlier (rain dated $t{-}1$ ends at 06:00 on $t$, after the origin) as 1-, 3-, 7- and 30-day sums. Series are placed on a complete calendar before shifting, and a perturbation test (corrupting $Q(t)$ and rain dated $t$ and $t{-}1$ leaves all predictors of day $t$ unchanged) guards against leakage. Flows are modelled as $y=\log(1+Q/\tilde Q_s)$, where $\tilde Q_s$ is the site's training median, so basins whose flows differ by more than two orders of magnitude share one model. The tree models predict the \emph{change} $y-\log(1+Q(t{-}1)/\tilde Q_s)$, which, unlike the level, is not bounded by the training record.
+
+\textbf{Design.} Train 1995--2014, validation 2015--2019 (all selections: hyperparameters, feature set, back-transformation), test 2020--2024, scored once. Imputation, scaling, medians and thresholds are fitted on training rows only. All models are compared on the same evaluable days (valid target and lagged flows). Errors are normalised by each site's median on all days and by its $\uu{95}$ on high-flow days ($Q>\uu{95}$), then averaged with equal site weights. \emph{Skill} is $1-\mathrm{MAE}_{\text{model}}/\mathrm{MAE}_{\text{persistence}}$.
+
+\textbf{Models.} \emph{Persistence}: $\hat Q(t)=Q(t{-}1)$. \emph{Ridge}: linear in log space with an $L_2$ penalty, which stabilises the highly collinear lags; site intercepts. \emph{Random forest}: 300 deep CART trees on bootstrap half-samples, averaged (bagging reduces variance); the number of candidate predictors per split (\texttt{mtry}) and minimum leaf size (\texttt{nodesize}) are tuned. \emph{Histogram gradient boosting (HGB)}: shallow trees fitted sequentially to the current residuals with a small learning rate (boosting reduces bias), with native handling of missing values. Selected settings are listed in Appendix~\ref{app:hyper}.
+
+\begin{table}[t]
+\centering\small
+\begin{minipage}[t]{0.46\textwidth}\centering
+\captionof{table}{Rain interpolation, leave-one-station-out cross-validation 2015--2019 (mm/day, 54\,160 station-days).}\label{tab:cv}
+\resizebox{\linewidth}{!}{\input{tables/tab_cv.tex}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.51\textwidth}\centering
+\captionof{table}{HGB predictor ablation on validation (all 7\,790 rows). The selected set (bold) is used by every model.}\label{tab:abl}
+\resizebox{\linewidth}{!}{\input{tables/tab_abl.tex}}
+\end{minipage}
+\end{table}
+
+\textbf{Which rain?} Kriged rain is the most useful predictor (Table~\ref{tab:abl}): it raises validation high-flow skill from $+16.8\%$ (station proxy) to $+21.7\%$ (Grand Morin: $+7.7\%$ to $+17.5\%$), also on rows where the proxy exists, so the gain is a better rain estimate, not only gap filling. Seasonal terms reduce skill (recent flow already encodes the season) and are dropped.
+
+\begin{table}[t]
+\centering\small
+\caption{Test-period (2020--2024) errors, pooled with equal site weights.}\label{tab:reg}
+\input{tables/tab_reg.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_2_3.pdf}
+\caption{Test-period MAE skill against persistence per site, all days (left) and high-flow days (right).}\label{fig:skill}
+\end{figure}
+
+\textbf{Results.} Both tree ensembles beat persistence by about 15\% and Ridge clearly (Table~\ref{tab:reg}), and the gain held in every rolling-origin year 2015--2019 (14--26\%). Overall the random forest and HGB are equivalent, but the forest is better on flood days at the two best-observed sites: 37\% and 48\% error reduction at Paris and on the Loing, against 27\% and 38\% for HGB (Figure~\ref{fig:skill}). Gains are small on the Grand Morin and Yerres, where few flood days remain to evaluate. Ridge is worse than persistence on Paris flood days: one log-linear relation smooths peaks. Both forests rely first on the recent flow trajectory, then on kriged rain dated $t{-}2$; impurity importance (MDI) over-ranks the 30-day sums relative to permutation importance (MDA), its known bias (Figure~\ref{fig:imp}). All models under-predict peaks and lag rising limbs by about a day (Figure~\ref{fig:hydro}), as expected without rainfall forecasts. A smearing correction halves the mean bias but increases MAE (which is minimised by the median), so the median back-transform is kept.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_2_5.pdf}
+\caption{Largest test-period events (windows with $\geq$95\% valid days). Grey dotted: reported values rejected by the quality filter.}\label{fig:hydro}
+\end{figure}
+
+\textbf{Forward feature selection.} Starting from the site indicator alone, each step adds the predictor that most improves the validation score, with hyperparameters fixed (Table~\ref{tab:fwd}, Figure~\ref{fig:fwd}). For the HGB regressor, $Q(t{-}2)$ and the recent flow change bring validation nMAE from 33.8\% (about persistence) to 29.6\%, three quarters of the total gain. Kriged rain dated $t{-}2$ and its 3-day sum come next and matter most for flood days, then the 30-day mean flow. Beyond eight predictors validation error rises again (28.8\% with all 16). The validation-best 8-predictor subset is \emph{not} better on the test period (28.4\% against 28.3\%), a mild overfit of the validation set, so the selected set is kept. For the $Y_{95}$ classifier, yesterday's flow alone reaches validation PR-AUC 0.84, and four predictors (flow, kriged rain $t{-}2$, flow change, 7-day mean) reach the maximum, 0.898; on the test period this 4-predictor classifier scores as the 11-predictor one (0.896 against 0.895).
+
+\begin{table}[t]
+\centering\small
+\caption{Forward selection on validation: predictor added at each step and resulting score ($\ast$: best step). The full paths are in the notebook (Tables 2.10 and 3.12).}\label{tab:fwd}
+\input{tables/tab_fwd.tex}
+\end{table}
+
+\textbf{Target scale.} The log target weights relative errors, while the reported scores are absolute errors, in which floods dominate. We therefore also fitted $r=Q/\tilde Q_s$ directly, with a squared error (conditional mean), an absolute error (conditional median, i.e.\ the reported MAE) or a Poisson loss, in level and change forms, each HGB variant tuned on the same small grid (Table~\ref{tab:target}, Figure~\ref{fig:target}). No variant wins on both criteria. The absolute-error HGB on $Q/\tilde Q_s$ changes is best on all days (validation 27.4\% against 28.4\%; test 27.4\% against 28.3\%) but clearly worse on flood days (test 29.6\% against 28.1\% of $\uu{95}$), because a median under-predicts floods even more. Squared error on $Q/\tilde Q_s$ does the opposite: lower test flood-day errors (27.0--27.1\%), but about 31\% on all days, and for HGB validation does not confirm the flood-day gain. Poisson brings nothing, and the change form beats the level form everywhere. The log target with the change form is the best balance and is kept.
+
+\begin{table}[t]
+\centering\small
+\caption{Target scale and loss: pooled nMAE on validation and test (all days / site median; high-flow days / $\uu{95}$). $\ast$, $\dagger$: best validation score per model on all days and on high-flow days. HGB variants each tuned on the same grid; forests keep the settings of Section 2.}\label{tab:target}
+\input{tables/tab_target.tex}
+\end{table}
+
+\textbf{Other methods.} We also fitted the other families of the course, each tuned on validation with the same predictors and choosing its target (Table~\ref{tab:zoo}, Figure~\ref{fig:zoo}): elastic net / Lasso, $k$-nearest neighbours (analogues), kernel ridge and support vector regression with a Gaussian kernel (Nyström approximation on 1\,500 days, since the exact kernel matrix would need 9\,GB), a neural network (MLP) and XGBoost. \emph{Non-linearity matters, sparsity does not}: the Lasso keeps 5 of 17 coefficients and does no better than Ridge, while every non-linear method beats both on all days. XGBoost is equivalent to HGB (test 28.8\% against 28.3\%, flood days 28.4\% against 28.1\%). SVR, whose $\varepsilon$-insensitive loss with $\varepsilon=0$ is the absolute error, is best on all days (27.9\%, better than HGB in 73\% of paired year-block resamples) but worst on flood days (31.1\% of $\uu{95}$): the median trade-off of the target-scale experiment. $k$-NN analogues tie HGB on flood days (28.0\%), and the MLP does not beat the trees (30.0\%). HGB is kept.
+
+\begin{table}[t]
+\centering\small
+\caption{Other regression methods (selected on validation) and the main models, pooled nMAE (all days / site median, high / $\uu{95}$). Skill against persistence; P: share of paired year-block bootstrap resamples (test) in which the model's nMAE is below HGB's.}\label{tab:zoo}
+\resizebox{\textwidth}{!}{\input{tables/tab_zoo.tex}}
+\end{table}
+
+\textbf{Robustness} (Appendix~\ref{app:robust}). If discharge is published one day late, HGB's error rises from 28\% to 39\% of the median, above today's persistence (33\%); issued two days ahead its gain over persistence falls to 10--11\%, and three days ahead it loses to persistence on flood days. Trained on the four other sites, the models lose most of their flood-day skill at Paris and on the Loing.
+
+\section{Part 2 --- Detecting rare high-flow events}
+
+\textbf{Labels and models.} $Y_{95}(s,t)=\mathbf{1}[Q(s,t)>\uu{95}(s)]$ and $Y_{99}$ similarly, with thresholds frozen on valid training data and the label missing when $Q$ is missing. These are high-flow proxies, not flood labels. We compare thresholded persistence, logistic regression, an HGB classifier, a random-forest classifier and a \emph{regression-derived} probability $1-\Phi\big((\log(1+u/\tilde Q_s)-\hat y)/\sigma\big)$ from the HGB regressor ($\sigma$ estimated on validation days near the threshold). No resampling is used, so probabilities stay at the natural prevalence (rebalancing is tested below). We report the \textbf{PR-AUC}, the area under the precision--recall curve, computed as average precision ($\sum_n(R_n-R_{n-1})P_n$, the step-wise area, without the optimistic trapezoidal interpolation), the Brier skill score against climatology (BSS), and F1 at a cut-off chosen on validation. \textbf{Episodes} are runs of exceedance days, broken by missing days. An episode counts as detected if an alarm falls in $[\text{onset}-2,\ \text{end}]$, and lead time is onset minus first alarm. Uncertainty comes from a \textbf{block bootstrap of whole test years} (1\,000 resamples), since days within a flood are dependent; with five test years it is a lower bound.
+
+\begin{table}[t]
+\centering\small
+\caption{Test-period classification and episode scores (pooled over sites). Episode recall is given over all episodes and over episodes lasting $\geq$3 days; ``alarm by onset'' is the share of all episodes with an alarm on or before the first exceedance day.}\label{tab:cls}
+\input{tables/tab_cls.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_3_3.pdf}
+\caption{Timing of the first alarm relative to episode onset, test period.}\label{fig:timing}
+\end{figure}
+
+\textbf{Results.} For $Y_{95}$ (105 test episodes) all learned models beat persistence (Table~\ref{tab:cls}). HGB has the best PR-AUC (0.90 against 0.77, with non-overlapping intervals) and good calibration (BSS $+0.71$). The main operational gain is \textbf{timing}: persistence cannot alarm on the first day of an episode (11\% alarmed by onset, from brief re-onsets), whereas the learned models reach 33--38\% (Figure~\ref{fig:timing}). Over all episodes recall is only 51--58\% (47\% for persistence), against 86--89\% for episodes lasting $\geq$3 days: misses are mostly one-day excursions on small rivers, often flood fragments split by missing days. A \emph{paired} bootstrap (same resampled days for both models) confirms the gain: HGB's PR-AUC exceeds persistence's by $+0.13$ [$+0.10$, $+0.15$] (year blocks; month blocks similar), and 33\% [26--41\%] of episodes are alarmed by onset against 11\% [7--16\%]. For $Y_{99}$ (17 episodes, 42 days), the tree models with kriged rain reach PR-AUC 0.85 against 0.77, but HGB's gain is positive in only 89--90\% of paired resamples: plausible, not demonstrated. The HGB classifier anticipates a quarter of episodes at the cost of 5 false-alarm episodes, the regression-derived probability 29\% with a single one; the random forest raises none but never anticipates, its leaves being dominated by ``yesterday was already high''. Choosing among them is a cost decision for the user. The Lunain has no $Y_{99}$ day in validation or test.
+
+\textbf{Other classifiers} (Table~\ref{tab:zoocls}, Figure~\ref{fig:zoocls}). The same families in classification form, with kernel logistic regression in place of the SVM, whose scores are not probabilities. For $Y_{95}$ the neural network (0.899), kernel logistic regression (0.897) and XGBoost (0.896) tie the HGB classifier (0.895; every 90\% paired year-block interval of the difference contains zero), with the same calibration. Elastic-net logistic regression reduces to the logistic model, and $k$-NN stays below the random forest. For $Y_{99}$, XGBoost scores 0.868 against 0.849 (better in 87\% of resamples), but alarms fewer episodes by onset (12\% against 24\%). The other flexible models overfit the 305 positive training days (MLP 0.82, kernel logistic 0.78, $k$-NN 0.73). The HGB classifier is kept.
+
+\begin{table}[t]
+\centering\small
+\caption{Other classifiers (selected on validation PR-AUC) and the main ones: PR-AUC on validation and test, share of paired year-block resamples in which the test PR-AUC exceeds the HGB classifier's, share of test episodes alarmed by onset, and false-alarm episodes (FA).}\label{tab:zoocls}
+\resizebox{\textwidth}{!}{\input{tables/tab_zoocls.tex}}
+\end{table}
+
+\textbf{Rebalancing (SMOTE).} Applied to training rows only, within each site, and scored at the natural prevalence (Table~\ref{tab:rebal}, Figure~\ref{fig:rebal}), no variant improves the ranking of $Y_{95}$ days: SMOTE 1:1, Borderline-SMOTE, random undersampling and balanced class weights all lose 0.008--0.019 PR-AUC and beat no rebalancing in at most 4\% of month-block resamples. Tuned on validation, SMOTE picks the smallest ratio offered (0.1) and ties. Raw rebalanced probabilities are badly calibrated (SMOTE 1:1: mean forecast 0.077 against a prevalence of 0.040; BSS $+0.72\to+0.35$, and $+0.02$ for $Y_{99}$). A prior-shift correction (odds rescaled from the training prevalence $\pi_s$ to the real one $\pi$) restores the Brier skill without changing the ranking. For $Y_{99}$ only class weights gain (+0.02, positive in 88\% of resamples), with half as many episodes alarmed by onset. The HGB classifier already minimises the log-loss on 1\,534 $Y_{95}$ and 305 $Y_{99}$ training days, and SMOTE's synthetic days interpolate between consecutive, near-identical days of the same few floods: they add no new flood situation. We keep no rebalancing.
+
+\begin{table}[t]
+\centering\small
+\caption{Rebalancing variants for the HGB classifier, test period at the natural prevalence. P($\Delta>0$): share of month-block bootstrap resamples in which the variant's PR-AUC beats no rebalancing. BSS with raw and prior-corrected probabilities.}\label{tab:rebal}
+\resizebox{\textwidth}{!}{\input{tables/tab_rebal.tex}}
+\end{table}
+
+\textbf{Declustered events.} Many episodes are fragments of one flood (a one-day dip below the threshold, or a missing day). Dropping every episode that starts less than 7 days after the end of the previous one (Table~\ref{tab:decl}, Figure~\ref{fig:decl}) removes 39\% of the $Y_{95}$ episodes (test: 105 $\to$ 64) and 4 of 17 $Y_{99}$ episodes. Persistence's 11\% ``alarmed by onset'' falls to \textbf{0\%}, confirming that it came only from re-onsets, while the learned models keep 36--39\% for $Y_{95}$. Without the dropped-episode days, persistence's PR-AUC falls from 0.77 to 0.70 while HGB's moves from 0.895 to 0.885: the gap widens from $+0.13$ to $+0.18$. Training the classifier without the dropped days changes little (declustered $Y_{95}$ PR-AUC 0.896, false alarms 19 $\to$ 15).
+
+\begin{table}[t]
+\centering\small
+\caption{Test scores on all episodes and on declustered episodes (an episode starting $<$7 days after the previous one ends is dropped; daily PR-AUC without the dropped days; alarms on dropped episodes not counted).}\label{tab:decl}
+\input{tables/tab_decl.tex}
+\end{table}
+
+\textbf{Quality filter.} Rerunning the pipeline with validated-but-doubtful (record A) or all reported values (B) kept (Table~\ref{tab:robust_cls}, Figure~\ref{fig:gm}) raises $\uu{99}$ by up to 27\% and the $Y_{99}$ test sample to 33 and 56 episodes. Every conclusion strengthens: discharge skill reaches 19--20\%, and for $Y_{99}$ HGB reaches PR-AUC 0.70--0.74 against 0.55--0.56 for persistence. The filter hides part of the models' advantage. On record A the HGB classifier alarms 63\% of $Y_{95}$ and 55\% of $Y_{99}$ episodes by onset (persistence 17\% and 21\%; Figure~\ref{fig:timingA}). Issuing the alarms two days ahead doubles the share warned at least a day before onset (20\%$\to$36\% and 24\%$\to$48\%), at the cost of fewer detected episodes (91\%$\to$79\%, 85\%$\to$70\%) and, for $Y_{99}$, twice as many false alarms (19$\to$37).
+
+\textbf{Lower-quality values for training or as inputs only.} A narrower question: do these values help to forecast the \emph{clean} observations? Every score below uses the baseline targets and thresholds (Table~\ref{tab:aug}, Figure~\ref{fig:aug}). Record A adds 8\% training days but 30\% more $Y_{95}$ and 74\% more $Y_{99}$ training days. \emph{Training only} (train A) improves test high-flow errors (28.1\%$\to$26.8\% of $\uu{95}$) but worsens them on validation and leaves the classifiers within noise (test $\Delta$PR-AUC $+0.004$ for $Y_{95}$, $-0.002$ for $Y_{99}$, both lower on validation): not a reliable gain. \emph{Inputs only} changes nothing on days already forecastable, where the lagged flows are identical, but makes \textbf{468 more test days forecastable} (+8\%, including 63 $Y_{95}$ days), mostly the days after a rejected value. On these days the models still beat persistence on high flows by about 25\%, but $Y_{99}$ PR-AUC drops to 0.69 (0.73 if also trained on A). Lower-quality values are therefore worth using as inputs, not as training targets.
+
+\begin{table}[t]
+\centering\small
+\caption{Lower-quality values (record A: validated, any qualification; B: all reported) used for training and/or as inputs; test scores on the baseline targets and thresholds. Common rows: days evaluable in the baseline; extended rows: days forecastable only with the input record.}\label{tab:aug}
+\input{tables/tab_aug.tex}
+\end{table}
+
+\textbf{Return levels.} A daily P99 is not a 100-year flood: a GEV fitted to training annual maxima by generalised maximum likelihood (Appendix~\ref{app:hyper}: Table~\ref{tab:gev}, Figure~\ref{fig:gev}) shows that $\uu{99}$ is reached by the annual maximum every 1.4--2.9 years. The June 2016 Paris maximum is roughly a 30-year event under the fit, whereas the 2016 Loing flood lies far beyond the fitted 100-year level; extrapolating from 13--19 maxima is fragile, and the Yerres and Lunain cannot be fitted because the filter removes their annual floods.
+
+\section{New predictors from additional data}
+
+Forward selection showed that further transformations of the same flow and rain series stop helping, and the information-set analysis that the latest completed rain is the main source of skill beyond persistence. We therefore tested three groups of predictors that bring new information, keeping the selected model settings and changing only the predictors (Table~\ref{tab:new}, Figures~\ref{fig:newhydro} and~\ref{fig:new}).
+\begin{itemize}
+\item \textbf{Upstream discharge} (Hub'Eau, same quality rule): an upstream index $U=\sum Q_i/\sum\tilde Q_i$ over the gauge(s) upstream of each site, at $t{-}1$ and $t{-}2$. Usable gauges exist for four sites: for Paris, the Seine above the Marne confluence plus the Marne (43\,400 of 43\,800 km$^2$); the Loing at Châlette; the upper Grand Morin and Lunain. The Yerres has none.
+\item \textbf{Hourly rain up to 23:00} (Météo-France hourly station files): daily rain dated $t{-}1$ runs to 06:00 on $t$ and is excluded, but its first 17 hours (06:00--23:00 UTC on $t{-}1$) are complete at the origin. Hourly sums over 07:00--06:00 reproduce the daily totals on 99.6\% of 172\,368 station-days, which confirms that an hour is stamped at its end. Partial-day sums are kriged to the gauges with the Section~1 variogram.
+\item \textbf{Evapotranspiration and wetness}, from the daily temperatures of the departmental file: Hargreaves ET$_0$, effective rain (rain $-$ ET$_0$) over 30 and 90 days, and antecedent precipitation indices, all on days dated $t{-}2$ or earlier.
+\end{itemize}
+A perturbation test confirms that none of the new predictors of day $t$ uses information after 00:00 on $t$.
+
+\begin{table}[t]
+\centering\small
+\caption{New predictors added to the selected set (HGB regressor and classifiers, selected settings). nMAE: all days / site median, ``high'' / $\uu{95}$; ``by onset'': share of test episodes alarmed on or before their first day; last column: test high-flow skill at Paris. $\ast$: best on validation.}\label{tab:new}
+\resizebox{\textwidth}{!}{\input{tables/tab_new.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_4_2.pdf}
+\caption{The test events of Figure~\ref{fig:hydro} with HGB forecasts from the selected predictors and with the three new groups.}\label{fig:newhydro}
+\end{figure}
+
+\textbf{Hourly rain up to 23:00 is by far the most valuable addition}: alone it lowers the error from 28.4\% to 22.6\% of the median on validation and from 28.3\% to 22.8\% on test, and raises the share of $Y_{95}$ episodes alarmed by onset from 33\% to 43\% with fewer false alarms. It is the rain that falls on the day before the target, when the rise begins. \textbf{Upstream discharge} helps the rivers with a long upstream reach (Loing test flood-day skill $+38\%\to+62\%$). \textbf{Evapotranspiration and effective rain} add nothing alone, since the 30-day rain and flow summaries already describe wetness. \textbf{All three groups together} are best on validation and on test: error 20.8\% of the median (skill over persistence $+38\%$ against $+15\%$), flood days 21.6\% of $\uu{95}$, $Y_{95}$ PR-AUC 0.94, and \textbf{half of the $Y_{95}$ episodes alarmed by onset} (a third with the selected set); for $Y_{99}$, 47\% by onset against 24\%, at equal PR-AUC. \emph{Caveat:} with hourly rain the pooled model loses its flood-day skill at Paris (test $+27\%\to+3\%$): rain at a few Seine-et-Marne gauges says little about a regulated 43\,800 km$^2$ basin, so Paris needs its own predictor set (upstream gauges, no hourly rain). In operation, hourly rain and upstream flows must reach the forecaster by midnight, and would be provisional. These predictors are not propagated into Sections 2--3; adopting them is the main recommendation for the next version.
+
+\textbf{Forward selection over all 26 predictors} (Table~\ref{tab:fwdnew}, Figure~\ref{fig:fwdnew}). With the new predictors among the candidates, hourly rain is picked \emph{first}, before any flow predictor (validation nMAE 33.8\%$\to$30.5\%), then the flow level, the upstream change and the local change. The best validation score (21.0\%) needs only 12 predictors, all from the 20-predictor set; on test they match it (20.7\% against 20.8\% of the median, 21.2\% against 21.6\% of $\uu{95}$ on flood days). Station rain and season are never useful. For $Y_{95}$, 9 predictors reach the best validation PR-AUC (0.940) and score 0.932 on test, against 0.941 with all new groups. For $Y_{99}$ the path is flat after five steps: the best subset (12 predictors) scores 0.905 on test, but the 5-predictor subset, tied with it on validation, scores 0.846. With 42 positive test days such differences are noise. What is robust is that the last predictors added cost up to 0.045 validation PR-AUC: $Y_{99}$ is the model most hurt by redundant predictors.
+
+\begin{table}[t]
+\centering\small
+\caption{Forward selection over the 26 predictors (27 with the gap to the threshold for the classifiers). Top: predictor added at each step and validation score ($\ast$: best step). Bottom: test scores of the selected set, the selected set with all new groups, and the forward subsets ($n$ predictors; the step-5 $Y_{99}$ subset is tied on validation with the best one).}\label{tab:fwdnew}
+{\footnotesize\input{tables/tab_fwdnew.tex}}
+\end{table}
+
+\textbf{Direction of the effects: SHAP values} (Figure~\ref{fig:shap}, Table~\ref{tab:shap}, Figure~\ref{fig:shapdep}). Permutation importance and forward selection measure \emph{how much} a predictor helps, not in which direction. TreeSHAP splits each forecast exactly into a base value plus one signed contribution $\varphi_j$ per predictor: its Shapley value, the marginal contribution averaged over all orders in which the predictors can be revealed. We compute it on the 7\,790 validation days, for the regressor (scale: change of log flow, so $\varphi=+0.1$ is about $+10\%$ on the forecast flow) and the classifiers (log-odds). The \texttt{shap} package mis-reads the categorical site splits of histogram gradient boosting, so the trees were converted explicitly and checked to reproduce the model's predictions exactly. The directions agree with hydrology:
+\begin{itemize}
+\item \textbf{Rain raises the forecast above a threshold.} Hourly rain on $t{-}1$ is the top predictor (19\% of the total $|\varphi|$). Its effect is nil below about 2\,mm, about $+10\%$ at 9\,mm on the larger rivers, $+15$ to $+20\%$ on the Grand Morin and Yerres, and up to $+40\%$ on the wettest days.
+\item \textbf{A high river is expected to fall, a rising one to keep rising.} For the regressor, high $Q(t{-}1)$ and $Q(t{-}2)$ lower the forecast change: the model has learnt the recession. The momentum carried by the local change in the selected-set model ($\rho=+0.92$) is taken over by the \textbf{upstream change} (rank 3, $\rho=+0.90$, almost linear). The classifiers, which predict a level rather than a change, give high flow a positive effect.
+\item \textbf{Older rain and wetness.} Given the latest rain and flow, longer rain sums \emph{lower} the forecast change ($\rho\approx-0.5$): that rain is already in the river. A wet catchment (90-day rain $-$ ET$_0$) raises the forecast, high 30-day ET$_0$ lowers it (summer). Wetness matters more for $Y_{99}$, where the 90-day effective rain ranks third: the largest floods need a saturated catchment.
+\item \textbf{Paris.} The hourly-rain effect learnt for Paris almost coincides with that of the Loing and Lunain (Figure~\ref{fig:shapdep}): the shared model gives a regulated 43\,800 km$^2$ basin the rain response of tributaries 50--100 times smaller. This is consistent with Paris losing flood-day skill when hourly rain is added. A site-specific rain effect or a Paris model is the next test.
+\end{itemize}
+Shapley values share credit among correlated predictors (the local change is exactly $\log Q(t{-}1)-\log Q(t{-}2)$), so those should be read together; and SHAP describes the model, not the river.
+
+\begin{table}[t]
+\centering\small
+\caption{SHAP summary of the models with all new predictors (validation days): rank and share of the total mean $|\varphi|$, and direction $\rho$, the Spearman correlation between a predictor's value and its SHAP value ($+$: higher value, higher forecast). The 12 most important predictors of the regressor and the gap to the threshold are shown; the full tables are in the notebook (Tables 4.12--4.14).}\label{tab:shap}
+\resizebox{\textwidth}{!}{\input{tables/tab_shap.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_4_4.pdf}
+\caption{SHAP values of the HGB regressor on validation days, (a) selected set, (b) with all new predictors. One dot per day; position = contribution to the forecast change of log flow; colour = the predictor's value (blue low, grey median, orange high; light grey missing). Squares: predictor group.}\label{fig:shap}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_4_6.pdf}
+\caption{SHAP dependence of four predictors of the HGB regressor with all new predictors (validation days): contribution against the predictor's value, coloured by site, with the per-site binned mean (Paris: thick line).}\label{fig:shapdep}
+\end{figure}
+
+\textbf{Limitations.} Kriging estimates rainfall at the gauge, smooths local peaks and uses only Seine-et-Marne gauges (edge effects at Paris and Épisy). Missing flood observations bias both training and evaluation. Paris is reservoir-regulated, and 30 years cannot separate climate trends from variability; we make no attribution claim. Revised archives overstate operational skill. A high-flow alarm is not an inundation forecast: that needs rating curves and hydraulic models.
+
+% ------------------------------------------------------------------ MEMO
+\clearpage
+\section*{Decision memo}
+\textbf{To:} insurer risk team and local authorities \quad \textbf{Subject:} what the pilot can and cannot support \quad \textbf{Basis:} retrospective test 2020--2024 on revised archives
+
+\subsection*{1. What the model supports}
+\begin{itemize}
+\item \textbf{Next-day discharge at the five gauges.} Tree ensembles using recent flows and kriged rainfall reduce the error of ``same as yesterday'' by about 15\%, both on average and on flood days. The reduction reaches 37--48\% on flood days at Paris and on the Loing, and the gain held in every validation year. Four to six predictors carry almost all of it: yesterday's flow and its trend, the 30-day mean flow, and kriged rain of the latest completed days.
+\item \textbf{Rainfall from the whole gauge network.} Kriging all Seine-et-Marne gauges fills the gaps of the single-gauge proxies and is the most useful improvement to the forecasts.
+\item \textbf{A P95 high-flow alarm.} Its probabilities are well calibrated (Brier skill $\approx$ 0.7). It detects 86--89\% of high-flow episodes lasting $\geq$3 days and flags about a third of episodes on or before their first day, against 11\% for persistence; counting nearby episodes as one event, 36\% against none. It is suitable as a \textbf{monitoring trigger} at the gauged tributaries, and a 4-predictor version is as accurate.
+\end{itemize}
+
+\subsection*{2. Where it fails}
+\begin{itemize}
+\item \textbf{Lead time is one day at most.} Without rainfall forecasts, peaks are under-predicted and rising limbs lag by a day; two days ahead the gain falls to $\approx$10\%, three days ahead the models lose to persistence on flood days. A one-day delay in publishing discharge raises the error from 28\% to 39\% of the median, worse than today's persistence.
+\item \textbf{P99 events:} only 17 test episodes; the best models score PR-AUC 0.85 against 0.77 for persistence but beat it in only $\approx$90\% of paired bootstrap resamples: indicative only. Rebalancing the training set (SMOTE and variants) does not change this, and without a prior-shift correction it ruins the calibration.
+\item \textbf{Missing high flows:} on three tributaries, 48--66\% of days reported above the P99 were rejected by the quality filter, including the 2016 and 2024 floods. Thresholds are biased low ($\uu{99}$ by up to 27\%) and the worst floods are not evaluated; keeping these values strengthens every conclusion.
+\item \textbf{No transfer to unseen basins:} trained without Paris or the Loing, the models lose most of their flood-day skill there.
+\item \textbf{Rainfall representativeness:} kriging estimates rainfall at the gauge, not over the upstream catchment, and smooths local peaks. The gauge network shrank from 53 to 18 stations, and Seine-et-Marne gauges cannot represent the 43\,800 km$^2$ Seine basin.
+\item \textbf{Regulation:} Paris flows are shaped by four upstream reservoirs; the Lunain by abstractions.
+\item \textbf{Nonstationarity:} 30 years cannot separate trends from variability. The 2016 Loing flood lies far beyond the fitted 100-year level, which shows fragile extrapolation, not attributable climate change.
+\end{itemize}
+
+\subsection*{3. Data that would materially improve decisions}
+\begin{enumerate}
+\item \textbf{Hourly rain up to midnight and upstream river gauges} (tested in Section~4, same public sources): with them, and with evapotranspiration, the error falls from 28\% to 21\% of the median and half of the P95 episodes are alarmed by onset instead of a third. Twelve predictors are enough, and their effects have the expected signs (rain, a rising upstream gauge and a wet catchment raise the forecast; high flow and summer evaporation lower it). Paris needs its own predictor set (upstream gauges, no hourly rain).
+\item \textbf{Catchment rainfall and forecasts:} extend kriging to neighbouring departments and integrate it over delineated upstream catchments (block kriging), or use radar--gauge grids; add soil wetness (SIM SWI) and \textbf{rainfall forecasts}, the only route to lead times beyond a day.
+\item \textbf{Recovered flood observations:} have provisional and ``doubtful'' values reviewed rather than discarded (they matter most for P99 events), and obtain real-time data with publication delays, to measure operational skill. As model inputs they already make 8\% more days forecastable.
+\item \textbf{Rating curves and hydraulic models} linking forecast discharge to water levels and inundation at the places to protect: the step from a high-flow alarm to a flood forecast.
+\item \textbf{Reservoir operation data} for the Seine.
+\end{enumerate}
+
+\textbf{Recommendation.} Deploy the P95 probability (gradient boosting with kriged rainfall) as an early-monitoring signal at the gauged tributaries, with its uncertainty displayed. Adopt the new predictors of item~1 in the next version of the models. Do not use the pilot to trigger decisions on P99 events, or as an inundation forecast, until items 2--4 are in place.
+
+% ------------------------------------------------------------------ APPENDIX
+\newpage
+\appendix
+\section{Data dictionary, information availability and joins}\label{app:dict}
+{\small
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright}p{3.7cm}>{\raggedright}p{2.0cm}X>{\raggedright\arraybackslash}p{1.9cm}}
+\toprule
+\normalfont\textbf{Variable} & \textbf{Table} & \textbf{Definition} & \textbf{Known at 00:00 $t$?}\\
+\midrule
+q\_m3s & discharge, panel & Daily mean discharge (m$^3$/s; API L/s $\div$ 1000), kept only if validated (status 16) and good (qualif.\ 20) & No (target)\\
+q\_reported\_m3s & discharge & Reported value regardless of quality; records A and B (Section 3) & No\\
+rr\_mm & rainfall & Daily rain (mm) dated $d$ = 06:00 $d$ to 06:00 $d{+}1$; QRR = 1 only; missing $\neq$ 0 & If $d\leq t{-}2$\\
+rr\_krig & kriged rain & Ordinary-kriging estimate of rain dated $d$ at the river gauge (gauges within 50 km, $\geq$3) & If $d\leq t{-}2$\\
+q\_lag1/2/7 & panel & $Q(t{-}1)$, $Q(t{-}2)$, $Q(t{-}7)$ on the complete calendar & Yes\\
+q\_mean7, q\_mean30 & panel & Trailing means over $t{-}7..t{-}1$ (7/7 days) and $t{-}30..t{-}1$ ($\geq$24 days) & Yes\\
+krain\_lag2, krain\_sum3/7/30 & panel & Kriged rain dated $t{-}2$; sums ending $t{-}2$ (3, 7, 30 days); same for station rain (rain\_*) & Yes\\
+q\_med, u95, u99 & thresholds & Site median, 95th and 99th percentiles of valid 1995--2014 discharge (frozen) & Yes\\
+y, lq\_* & panel & $\log(1+Q/\tilde Q_s)$ for target and flow predictors; lq\_change1 = lq\_lag1 $-$ lq\_lag2 & Target: no\\
+gap95, gap99 & panel & lq\_lag1 $-\log(1+u/\tilde Q_s)$: distance of yesterday's flow to the threshold & Yes\\
+y95, y99 & panel & $\mathbf{1}[Q(t)>u]$; missing when $Q(t)$ is missing & No (target)\\
+split & panel & train 1995--2014, validation 2015--2019, test 2020--2024 & --\\
+lup\_lag1, lup\_change1, lup\_rel1 & Section 4 & Upstream index $\log(1+U)$ at $t{-}1$, its change, and its difference with lq\_lag1; $U=\sum Q_i/\sum\tilde Q_i$ over upstream gauges & Yes\\
+lhrain17\_lag1, lhrain6\_lag1 & Section 4 & Kriged rain over 06:00--23:00 and 17:00--23:00 UTC on $t{-}1$ (log1p), from hourly stations & Yes\\
+eff\_sum30/90, et0\_sum30, lapi90/97 & Section 4 & Effective rain (rain $-$ Hargreaves ET$_0$) over 30/90 days, ET$_0$ over 30 days, antecedent precipitation indices ($k$ = 0.90, 0.97), days $\leq t{-}2$ & Yes\\
+\bottomrule
+\end{tabularx}}
+
+\vspace{4pt}
+\textbf{Joins.} Calendar (site $\times$ day) $\leftarrow$ discharge: one-to-one left join, so missing days stay as rows and lags are calendar lags. Site $\leftarrow$ rain proxy: many-to-one (Loing and Lunain share Nemours). Site-day $\leftarrow$ station rain and kriged rain: left joins, so missing rain stays missing. Site $\leftarrow$ frozen medians and thresholds: many-to-one, fitted on training only. \textbf{Not joined:} CatNat records (out of scope); gauges are never joined to communes by proximity. \textbf{Information availability:} the forecast assumes the daily mean flow of $t{-}1$ is published by 00:00 on $t$; real-time data are provisional and delayed, so operational skill would be lower.
+
+\section{Selected settings, feature importance and return levels}\label{app:hyper}
+{\small\input{tables/tab_hyper.tex}}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[b]{0.355\textwidth}\centering\includegraphics[width=\linewidth]{fig_2_6.pdf}\\[-1pt]{\footnotesize (a)}\end{minipage}\hfill
+\begin{minipage}[b]{0.625\textwidth}\centering\includegraphics[width=\linewidth]{fig_2_7.pdf}\\[-1pt]{\footnotesize (b)}\end{minipage}
+\caption{Feature importance of the two tree regressors (predictors as in Section~2; bars coloured by group: flow, rain, site). (a) HGB, permutation importance on validation: increase in MAE (log scale) when one predictor is shuffled, mean $\pm$ s.d.\ of 5 repeats. (b) Random forest: impurity importance (MDI, training) and permutation importance (MDA, validation), each as a share of the total.}\label{fig:imp}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\caption{GEV fits (generalised maximum likelihood) on training annual maxima (m$^3$/s); $T$ in years.}\label{tab:gev}
+\resizebox{\textwidth}{!}{\input{tables/tab_gev.tex}}
+\end{table}
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{fig_3_5.pdf}
+\caption{GEV return-level curves from training annual maxima (band: 90\% bootstrap; dots: training maxima; dotted: largest 2015--2024 maximum; dashed: daily $\uu{99}$).}\label{fig:gev}
+\end{figure}
+
+{\sloppy\textbf{Reproducibility.} The notebook \texttt{analysis.ipynb} contains the full executed analysis. The script \texttt{report/build\_report\_assets.py} re-executes it in memory and regenerates every figure and table of this report; the command \texttt{tectonic report/report.tex} then compiles the PDF.\par}
+
+\clearpage
+\section{Robustness checks}\label{app:robust}
+All runs refit the selected models with the hyperparameters and feature set chosen on validation; nothing is re-selected, so they inform the interpretation without changing any modelling choice. Skill is $1-\mathrm{nMAE}_{\text{model}}/\mathrm{nMAE}_{\text{persistence}}$, with persistence repeating the latest \emph{known} flow of each variant. The publication-delay and two-day-lead variants differ only by the rain dated $t{-}2$, which is therefore the main source of skill beyond persistence. Records A and B keep, respectively, validated values of any qualification and all reported values; the pre-validated values added by B include Paris in 2020 and the Grand Morin's October 2024 flood. Doubtful and provisional values are less certain, so these records complement, never replace, the main results.
+
+\begin{table}[!h]
+\centering\small
+\caption{Part 1 on the test period under other information sets, discharge records and spatial transfer (pooled, equal site weights).}\label{tab:robust}
+\resizebox{\textwidth}{!}{\input{tables/tab_robust.tex}}
+\end{table}
+
+\begin{table}[!h]
+\centering\small
+\caption{Part 2 on the test period by discharge record (persistence / HGB classifier; cut-offs re-chosen on each record's validation period).}\label{tab:robust_cls}
+\input{tables/tab_robust_cls.tex}
+\end{table}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=0.92\textwidth]{fig_2_8.pdf}
+\caption{Test error against lead time (lines) and with a one-day publication delay of discharge (hollow diamonds), all days (left) and high-flow days (right).}\label{fig:lead}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=0.92\textwidth]{fig_3_6.pdf}
+\caption{Grand Morin, October 2024, a test-period flood with no day in the baseline record. Models refitted on record B; triangles mark HGB classifier $Y_{95}$ alarms, which fire on the first day above $\uu{95}$ of the main peak, while the regression forecasts under-predict the peak and lag it by a day, like persistence.}\label{fig:gm}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=\textwidth]{fig_3_7.pdf}
+\caption{Warning before episode onset at issue time, test period, $Y_{95}$ (left) and $Y_{99}$ (right): baseline record, record A, and record A with alarms issued two days ahead (latest flow $Q(t{-}2)$, rain up to $t{-}3$; refitted with unchanged hyperparameters). An alarm for day $t$ is issued at 00:00 on $t$, or on $t{-}1$ for the two-day-ahead forecasts; $n$ = episodes, FA = false-alarm episodes. Early alarms can also be the tail of a preceding episode.}\label{fig:timingA}
+\end{figure}
+
+\clearpage
+\section{Extensions: other methods, forward selection, target scale, rebalancing, declustered events, lower-quality data, new predictors}\label{app:ext}
+Figures of the extensions discussed in Sections 2--4 (their tables are in the body).
+
+\begin{figure}[!h]
+\centering\includegraphics[width=0.72\textwidth]{fig_2_10.pdf}
+\caption{Forward selection for the HGB regressor: validation nMAE after each added predictor (solid: all days; dashed: high-flow days, / $\uu{95}$). Colours: group of the added predictor (flow, rain, season, site). The dashed vertical line marks the best validation step.}\label{fig:fwd}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=0.95\textwidth]{fig_2_12.pdf}
+\caption{Other regression methods and the main models: pooled nMAE on validation (hollow) and test (filled), all days (left) and high-flow days (right); colour = model family; dashed line = HGB on test.}\label{fig:zoo}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=0.95\textwidth]{fig_3_12.pdf}
+\caption{Other classifiers and the main ones: PR-AUC on validation (hollow) and test (filled), $Y_{95}$ (left) and $Y_{99}$ (right); colour = model family; dashed line = HGB classifier on test.}\label{fig:zoocls}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=\textwidth]{fig_2_11.pdf}
+\caption{Target scale and loss: pooled nMAE of each variant on validation (hollow) and test (filled), all days (left) and high-flow days (right); HGB in orange, random forest in yellow. ``Best on validation'' is marked separately for each criterion.}\label{fig:target}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=0.9\textwidth]{fig_3_9.pdf}
+\caption{Rebalancing the training set of the HGB classifier. (a) Test PR-AUC per variant (circles $Y_{95}$, diamonds $Y_{99}$; vertical lines: no rebalancing). (b) Reliability of $Y_{95}$ probabilities: no rebalancing, SMOTE 1:1 raw (overconfident) and SMOTE 1:1 after the prior-shift correction.}\label{fig:rebal}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=\textwidth]{fig_3_10.pdf}
+\caption{Event recall and share of episodes alarmed by onset, test period, over all episodes (light) and over declustered episodes (dark; an episode starting $<$7 days after the previous one ends is dropped), $Y_{95}$ (left) and $Y_{99}$ (right).}\label{fig:decl}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=\textwidth]{fig_3_11.pdf}
+\caption{Change of test scores on common rows relative to training and inputs on the baseline record: high-flow nMAE (points of $\uu{95}$, sign reversed so that positive is better) and PR-AUC for $Y_{95}$ and $Y_{99}$. Colour scales are fixed at $\pm$3 points and $\pm$0.05 PR-AUC, about the bootstrap uncertainty, so pale cells are negligible changes.}\label{fig:aug}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=\textwidth]{fig_4_1.pdf}
+\caption{New predictors (Section~4): change of each score relative to the selected predictor set, validation (hollow) and test (filled); positive is better (blue), negative red.}\label{fig:new}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=0.95\textwidth]{fig_4_3.pdf}
+\caption{Forward selection over all 26 predictors (Section~4): validation score after each added predictor, (a) HGB regressor (solid: all days; dashed: high-flow days), (b) classifier $Y_{95}$, (c) classifier $Y_{99}$. Colours: group of the added predictor; the dashed vertical line marks the best validation step.}\label{fig:fwdnew}
+\end{figure}
+
+\begin{figure}[!h]
+\centering\includegraphics[width=\textwidth]{fig_4_5.pdf}
+\caption{SHAP values (log-odds) of the HGB classifiers with all new predictors, validation days, (a) $Y_{95}$, (b) $Y_{99}$. Encoding as in Figure~\ref{fig:shap}.}\label{fig:shapcls}
+\end{figure}
+
+\end{document}

@@ -1,0 +1,17 @@
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{5}{c}{$Y_{95}$: prevalence 4.0\%, 105 episodes} & \multicolumn{5}{c}{$Y_{99}$: prevalence 0.7\%, 17 episodes} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+ & & Brier & Episode recall & Alarm by & False & & Brier & Episode & Alarm by & False \\
+Model & PR-AUC & Skill Score & all / $\geq$3 d & onset & alarms & PR-AUC & Skill Score & recall & onset & alarms \\
+\midrule
+Persistence & 0.77 & +0.47 & 47\% / 86\% & 11\% & \textbf{12} & 0.77 & +0.54 & \textbf{41\%} & 0\% & 1 \\
+\addlinespace[2pt]
+Logistic & 0.83 & +0.63 & 50\% / 84\% & 34\% & 19 & 0.54 & +0.29 & \textbf{41\%} & 24\% & 14 \\
+$k$-nearest neighbours & 0.79 & +0.55 & 49\% & 40\% & 27 & 0.74 & +0.45 & 35\% & 24\% & 6 \\
+Kernel logistic (RBF) & 0.89 & +0.70 & \textbf{56\%} & \textbf{44\%} & 21 & 0.77 & +0.54 & 29\% & 18\% & 7 \\
+Random forest & 0.89 & +0.70 & 53\% / \textbf{89\%} & 32\% & 15 & \textbf{0.88} & \textbf{+0.66} & \textbf{41\%} & 12\% & \textbf{0} \\
+HGB classifier & \textbf{0.91} & \textbf{+0.74} & 55\% / \textbf{89\%} & 39\% & 17 & 0.80 & +0.58 & \textbf{41\%} & \textbf{29\%} & 6 \\
+XGBoost & \textbf{0.91} & \textbf{+0.74} & 51\% & 33\% & 16 & 0.82 & +0.61 & \textbf{41\%} & 12\% & 4 \\
+\bottomrule
+\end{tabular}

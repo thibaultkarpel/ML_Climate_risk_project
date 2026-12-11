@@ -1,0 +1,16 @@
+record,site,u95,u99,valid_test_days,test_days_above_u99
+Baseline,Seine – Paris,857.730999999999,1110.98496,1461,18
+Baseline,Loing – Épisy,60.12059999999987,94.43552000000001,1752,11
+Baseline,Grand Morin – Pommeuse,17.326299999999996,31.141279999999984,511,7
+Baseline,Yerres – Courtomer,6.528749999999999,11.531739999999981,1076,14
+Baseline,Lunain – Épisy,1.69345,2.586720000000001,1758,0
+"A: validated, any qualification",Seine – Paris,857.730999999999,1110.98496,1461,18
+"A: validated, any qualification",Loing – Épisy,60.80979999999993,98.09472,1827,9
+"A: validated, any qualification",Grand Morin – Pommeuse,17.3054,31.8834,1462,29
+"A: validated, any qualification",Yerres – Courtomer,7.152399999999997,14.636080000000003,1098,23
+"A: validated, any qualification",Lunain – Épisy,1.875,3.1022000000000007,1826,8
+B: all reported values,Seine – Paris,857.730999999999,1110.98496,1827,25
+B: all reported values,Loing – Épisy,60.80979999999993,98.09472,1827,9
+B: all reported values,Grand Morin – Pommeuse,17.3054,31.8834,1827,54
+B: all reported values,Yerres – Courtomer,7.152399999999997,14.636080000000003,1827,44
+B: all reported values,Lunain – Épisy,1.875,3.1022000000000007,1827,8

@@ -1,0 +1,17 @@
+\begin{tabular}{lp{11.2cm}}
+\toprule
+Component & Selected on validation (2015--2019) \\
+\midrule
+Variogram & Exponential, nugget 0.25, sill 1.54, practical range 126 km (standardised); OK neighbourhood 50 km, $\geq$3 gauges \\
+Feature set (all models) & Flow + upstream + kriged rain (+ site indicator) \\
+Ridge & $\alpha$ = 100; median imputation + missing indicators; standardisation \\
+Random forest & 300 trees, half-sample bootstrap, max\_features = 0.66, min\_samples\_leaf = 5; OOB $R^2$ 0.27 vs validation 0.27 \\
+HGB regressor & target = change, learning rate 0.05, 200 iterations, 15 leaves, min leaf 100, L2 = 1 \\
+Logistic (Y$_{95}$) & C = 10; alarm cut-off 0.411 \\
+HGB classifier (Y$_{95}$) & max\_iter=200, min\_samples\_leaf=200, max\_leaf\_nodes=15; alarm cut-off 0.424 \\
+Random forest (Y$_{95}$) & max\_features=0.66, min\_samples\_leaf=20; alarm cut-off 0.408 \\
+Logistic (Y$_{99}$) & C = 10; alarm cut-off 0.255 \\
+HGB classifier (Y$_{99}$) & max\_iter=500, min\_samples\_leaf=50, max\_leaf\_nodes=15; alarm cut-off 0.417 \\
+Random forest (Y$_{99}$) & max\_features=0.66, min\_samples\_leaf=20; alarm cut-off 0.385 \\
+\bottomrule
+\end{tabular}

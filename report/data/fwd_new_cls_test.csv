@@ -1,0 +1,8 @@
+feature_set,n_predictors,test_PR_AUC,test_Brier,threshold
+Selected set + gap (Section 3.2),11,0.8953925651598059,0.011081487594183918,Y95
+Selected set + all three new groups (Tables 4.5–4.6),21,0.9407724627311362,0.008161501639292959,Y95
+Forward subset (9 predictors),9,0.9321441450078432,0.008880120906439576,Y95
+Selected set + gap (Section 3.2),11,0.8492623220972839,0.0025772332622246846,Y99
+Selected set + all three new groups (Tables 4.5–4.6),21,0.8494286905557938,0.002568532636826869,Y99
+Forward subset (12 predictors),12,0.9046171572831491,0.00210994642373023,Y99
+"Forward subset, step 5 (tied on validation)",5,0.845976167221732,0.0024700109360346703,Y99

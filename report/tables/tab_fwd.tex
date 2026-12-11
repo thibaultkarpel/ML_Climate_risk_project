@@ -1,0 +1,20 @@
+\begin{tabular}{rlrlr}
+\toprule
+ & \multicolumn{2}{c}{HGB regressor} & \multicolumn{2}{c}{HGB classifier, $Y_{95}$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Step & added & val.\ nMAE & added & val.\ PR-AUC \\
+\midrule
+0 & site indicator & 33.80\% & site indicator & 0.047 \\
+1 & lq\_lag2 & 31.49\% & gap95 & 0.841 \\
+2 & lq\_change1 & 29.55\% & lup\_change1 & 0.886 \\
+3 & lup\_change1 & 28.30\% & lkrain\_lag2 & 0.897 \\
+4 & lkrain\_lag2 & 27.61\% & lq\_change1 & 0.904 \\
+5 & lq\_lag7 & 27.45\% & lup\_rel1 & 0.905 \\
+6 & lup\_lag1 & 27.29\% & lq\_lag1 & 0.904 \\
+7 & doy\_sin & 27.29\% & lup\_lag1 & 0.907 \\
+8 & lup\_rel1 & 27.22\%$^\ast$ & lq\_mean7 & 0.908 \\
+9 & lq\_mean30 & 27.25\% & lkrain\_sum30 & 0.908$^\ast$ \\
+10 & lq\_lag1 & 27.25\% & lrain\_lag2 & 0.907 \\
+\multicolumn{5}{l}{\textit{All 19 / 20 candidates}: nMAE 27.74\%, PR-AUC 0.896} \\
+\bottomrule
+\end{tabular}
