@@ -21,7 +21,7 @@ LEAD_COLORS = ["#0e3d7e", "#2370cd", "#84b9f3", "#cce3fd", "#e3e3e3"]
 SITE_NAMES = [SITE_SHORT[s] for s in SITE_ORDER]
 
 
-def _finish(fig, fig_id):
+def _finish(fig, fig_id, report_width=None):
     """Save the figure as results/figures/fig_<id>.pdf / .png, then show it. The report version
     (fig_<id>_report.pdf) has no overall title and no "Figure x.y —" prefixes: LaTeX captions replace them."""
     out = RESULTS / "figures"
@@ -38,7 +38,7 @@ def _finish(fig, fig_id):
     for ax, tl, tc in saved:
         ax.set_title("" if single else strip(tl), loc="left"); ax.set_title("" if single else strip(tc), loc="center")
     size = fig.get_size_inches()
-    fig.set_size_inches(size * min(1.0, REPORT_WIDTH_IN / size[0]))      # printed at text width: fonts stay readable
+    fig.set_size_inches(size * min(1.0, (report_width or REPORT_WIDTH_IN) / size[0]))   # drawn at its printed width: fonts stay readable
     fig.savefig(out / f"{stem}_report.pdf", bbox_inches="tight")
     fig.set_size_inches(size)
     if sup:

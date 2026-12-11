@@ -1,21 +1,21 @@
-\begin{tabular}{lllrrrrr}
+\begin{tabular}{lllrrrrrr}
 \toprule
-& Predictors & Model & PR-AUC & F1 & Detected & Anticipated & False alarms \\
+& Predictors & Model & PR-AUC & BSS & F1 & Detected & Anticipated & False alarms \\
 \midrule
-$Y_{95}$ &  & Persistence & 0.77 & 0.74 & 36/64 & 0\% & 12 \\
- & Base & Elastic net & 0.80 & 0.77 & 42/64 & 30\% & 19 \\
- &  & Random forest & 0.88 & 0.79 & 39/64 & 27\% & 14 \\
- &  & XGBoost & 0.89 & 0.79 & 40/64 & 34\% & 17 \\
- & Enriched & Elastic net & 0.84 & 0.79 & 39/64 & 38\% & 20 \\
- &  & Random forest & 0.89 & 0.79 & 39/64 & 19\% & 13 \\
- &  & XGBoost & 0.91 & 0.83 & 43/64 & 48\% & 21 \\
+$Y_{95}$ &  & Persistence & 0.77 & 0.47 & 0.74 & 36/64 & 0\% & 12 \\
+ & Base & Elastic net & 0.80 & 0.61 & 0.77 & 42/64 & 30\% & 19 \\
+ &  & Random forest & 0.88 & 0.68 & 0.79 & 39/64 & 27\% & 14 \\
+ &  & XGBoost & 0.89 & 0.70 & 0.79 & 40/64 & 34\% & 17 \\
+ & Enriched & Elastic net & 0.84 & 0.63 & 0.79 & 39/64 & 38\% & 20 \\
+ &  & Random forest & 0.89 & 0.70 & 0.79 & 39/64 & 19\% & 13 \\
+ &  & XGBoost & 0.91 & 0.74 & 0.83 & 43/64 & 48\% & 21 \\
 \midrule
-$Y_{99}$ &  & Persistence & 0.77 & 0.77 & 7/13 & 0\% & 1 \\
- & Base & Elastic net & 0.81 & 0.76 & 7/13 & 23\% & 1 \\
- &  & Random forest & 0.84 & 0.73 & 7/13 & 0\% & 0 \\
- &  & XGBoost & 0.84 & 0.70 & 5/13 & 15\% & 1 \\
- & Enriched & Elastic net & 0.55 & 0.55 & 8/13 & 38\% & 12 \\
- &  & Random forest & 0.88 & 0.81 & 7/13 & 15\% & 1 \\
- &  & XGBoost & 0.85 & 0.70 & 6/13 & 15\% & 3 \\
+$Y_{99}$ &  & Persistence & 0.77 & 0.54 & 0.77 & 7/13 & 0\% & 1 \\
+ & Base & Elastic net & 0.81 & 0.44 & 0.76 & 7/13 & 23\% & 1 \\
+ &  & Random forest & 0.84 & 0.60 & 0.73 & 7/13 & 0\% & 0 \\
+ &  & XGBoost & 0.84 & 0.62 & 0.70 & 5/13 & 15\% & 1 \\
+ & Enriched & Elastic net & 0.55 & 0.30 & 0.55 & 8/13 & 38\% & 12 \\
+ &  & Random forest & 0.88 & 0.66 & 0.81 & 7/13 & 15\% & 1 \\
+ &  & XGBoost & 0.85 & 0.64 & 0.70 & 6/13 & 15\% & 3 \\
 \bottomrule
 \end{tabular}

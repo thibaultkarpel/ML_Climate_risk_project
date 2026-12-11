@@ -136,6 +136,27 @@ def miss_diagnosis(panel, te, ep_store, rows, early=EARLY_DAYS):
     return t.assign(rejected_flood_runs=t.threshold.map(hidden))
 
 
+def episode_list(te, ep_store, early=EARLY_DAYS):
+    """All scored test episodes, one row per (feature set, threshold, model, episode), with a flag for episodes that had
+    no forecast at all in their window (inputs missing)."""
+    scored = te.groupby("code_site").date.apply(set).to_dict()
+    out = []
+    for (fs, k, n), ev in ep_store.items():
+        no_fc = [not any(d in scored.get(r.code_site, ()) for d in pd.date_range(r.onset - pd.Timedelta(days=early), r.end))
+                 for r in ev.itertuples()]
+        out.append(ev.assign(threshold=f"Y{k}", features=fs, model=n, no_forecast=no_fc))
+    return pd.concat(out, ignore_index=True)
+
+
+def detection_by_duration(eps):
+    """Share of episodes detected and anticipated by episode duration (1 day, 2 days, 3 days or more)."""
+    d = eps.assign(length=pd.cut(eps.duration, [0, 1, 2, 10**4], labels=["1 day", "2 days", "≥ 3 days"]),
+                   anticipated=eps.detected & (eps.lead >= 0))
+    t = d.groupby(["threshold", "features", "model", "length"], observed=True, sort=False).agg(
+        episodes=("detected", "size"), no_forecast=("no_forecast", "sum"), detected=("detected", "mean"), anticipated=("anticipated", "mean"))
+    return t.reset_index()
+
+
 def with_cutoff(r, va, beta):
     """Copy of a classifier result whose learned-model alarms use the cut-off maximising validation F_beta."""
     out = SimpleNamespace(**vars(r)); out.alarms, out.cutoffs = dict(r.alarms), {}

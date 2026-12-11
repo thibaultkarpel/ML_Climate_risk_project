@@ -87,8 +87,8 @@ def classification():
             mids.append(len(rows))
         for _, r in s.iterrows():
             rows.append([f"$Y_{{{k[1:]}}}$", r.features if r.features != "–" else "", SHORT[r.model],
-                         f(r.PR_AUC), f(r.F1), f"{int(r.detected)}/{int(r.episodes)}", pct(r.anticipated), str(int(r.false_alarm_episodes))])
-    write("tab_cls", r"& Predictors & Model & PR-AUC & F1 & Detected & Anticipated & False alarms", rows, "lllrrrrr", mids, blank=(0, 1))
+                         f(r.PR_AUC), f(r.BSS), f(r.F1), f"{int(r.detected)}/{int(r.episodes)}", pct(r.anticipated), str(int(r.false_alarm_episodes))])
+    write("tab_cls", r"& Predictors & Model & PR-AUC & BSS & F1 & Detected & Anticipated & False alarms", rows, "lllrrrrrr", mids, blank=(0, 1))
 
 
 def exposure():
@@ -114,6 +114,30 @@ def flood1910():
         rows.append([f"{lab} ({int(s.days.iloc[0])})"] + [f"{s.MAE[m]:.0f}" + ("" if m == "Persistence" else f" ({pct(s.skill_MAE[m], True)})")
                                                            for m in ["Persistence", "Elastic net", "Random forest", "XGBoost"]])
     write("tab_1910", r"MAE, m$^3$/s (days) & Persistence & Elastic net & Random forest & XGBoost", rows, "lrrrr")
+
+
+def durations():
+    d = read("detection_by_duration")
+    keep = [("–", "Persistence"), ("Base", "XGBoost"), ("Enriched", "XGBoost")]
+    rows, mids = [], []
+    for k in ("Y95", "Y99"):
+        if rows:
+            mids.append(len(rows))
+        for length in ("1 day", "2 days", "≥ 3 days"):
+            s_ = d[(d.threshold == k) & (d.length == length)].set_index(["features", "model"])
+            r0 = s_.loc[keep[0]]
+            rows.append([f"$Y_{{{k[1:]}}}$", length.replace("≥", r"$\geq$"), f"{int(r0.episodes)} ({int(r0.no_forecast)})"] +
+                        [f"{pct(s_.loc[kk].detected)} / {pct(s_.loc[kk].anticipated)}" for kk in keep])
+    write("tab_dur", r"& Duration & Episodes (no forecast) & Persistence & XGBoost, base & XGBoost, enriched", rows, "llrrrr", mids, blank=(0,))
+
+
+def insurer():
+    m = read("exposure_margin")
+    rows = [[r.zone.capitalize(), n(r.buildings), n(r["dwellings (≥)"]), n(r.shops), n(r["public facilities"])] for _, r in m.iterrows()]
+    write("tab_margin", r"Zone & Buildings & Dwellings & Shops & Facilities", rows, "lrrrr")
+    f = read("vulnerability_floors")
+    rows = [[r["residential buildings"].capitalize(), n(r.buildings), n(r.dwellings)] for _, r in f.iterrows()]
+    write("tab_floors", r"Exposed residential & Buildings & Dwellings", rows, "lrr")
 
 
 def appendix():
@@ -149,5 +173,5 @@ def appendix():
 
 
 if __name__ == "__main__":
-    sites(); regression(); classification(); exposure(); flood1910(); appendix()
+    sites(); regression(); classification(); exposure(); flood1910(); durations(); insurer(); appendix()
     print("tables written to", OUT)

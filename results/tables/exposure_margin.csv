@@ -1,0 +1,5 @@
+zone,buildings,dwellings (≥),shops,public facilities
+inside,152,3119,122,48
+within 25 m,182,3992,158,51
+within 50 m,222,5061,177,54
+within 100 m,287,6633,205,66
