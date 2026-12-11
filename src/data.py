@@ -18,15 +18,13 @@ def split_of(dates):
 
 
 def load_inputs():
-    """The supplied tables used by the analysis in one namespace (discharge gets a 'split' column).
-    The Meaux TRI files (exposure_meaux.csv, tri_meaux/) belong to the former Part 3 and are not loaded."""
+    """The supplied tables used by the analysis in one namespace (discharge gets a 'split' column)."""
     d = SimpleNamespace(
         sites=pd.read_csv(DATA / "sites.csv", dtype={"code_site": str, "source_commune_codes": str}),
         links=pd.read_csv(DATA / "site_rainfall_links.csv", dtype={"code_site": str, "num_poste": str}),
         stations=pd.read_csv(DATA / "rainfall_stations.csv", dtype={"num_poste": str}),
         q=pd.read_csv(DATA / "discharge_daily.csv", dtype={"code_site": str}, parse_dates=["date"]),
         rain=pd.read_csv(DATA / "rainfall_daily.csv", dtype={"num_poste": str}, parse_dates=["date"]),
-        catnat=pd.read_csv(DATA / "catnat_77.csv", dtype={"code_commune": str}),
         communes77=gpd.read_file(DATA / "communes_77.geojson"),
     )
     d.q["split"] = split_of(d.q.date)
@@ -84,9 +82,6 @@ def inventory(d):
              duplicate_keys=int(d.communes77.code.duplicated().sum()), period="–",
              main_variable=f"current boundaries, CRS {d.communes77.crs.to_string()}", vintage="geo.api.gouv.fr (current COG)",
              used_for="Background maps"),
-        dict(table="catnat_77.csv", key="id_gaspar × code_commune × num_risque_jo", rows=len(d.catnat),
-             duplicate_keys=int(d.catnat.duplicated(["id_gaspar", "code_commune", "num_risque_jo"]).sum()), period="–",
-             main_variable="CatNat decrees, all perils", vintage="GASPAR archive 2026-11-02", used_for="Context only — not modelled"),
     ])
 
 

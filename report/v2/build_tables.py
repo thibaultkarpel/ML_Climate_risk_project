@@ -106,16 +106,6 @@ def exposure():
     write("tab_shops", r"Shops by activity & Exposed & Share", rows, "lrr")
 
 
-def flood1910():
-    t = read("flood1910_scores")
-    rows = []
-    for sub, lab in [("good-quality rows", "Good-quality days"), ("whole flood (exploratory)", "Whole flood (exploratory)")]:
-        s = t[t.subset == sub].set_index("model")
-        rows.append([f"{lab} ({int(s.days.iloc[0])})"] + [f"{s.MAE[m]:.0f}" + ("" if m == "Persistence" else f" ({pct(s.skill_MAE[m], True)})")
-                                                           for m in ["Persistence", "Elastic net", "Random forest", "XGBoost"]])
-    write("tab_1910", r"MAE, m$^3$/s (days) & Persistence & Elastic net & Random forest & XGBoost", rows, "lrrrr")
-
-
 def durations():
     d = read("detection_by_duration")
     keep = [("–", "Persistence"), ("Base", "XGBoost"), ("Enriched", "XGBoost")]
@@ -135,9 +125,6 @@ def insurer():
     m = read("exposure_margin")
     rows = [[r.zone.capitalize(), n(r.buildings), n(r["dwellings (≥)"]), n(r.shops), n(r["public facilities"])] for _, r in m.iterrows()]
     write("tab_margin", r"Zone & Buildings & Dwellings & Shops & Facilities", rows, "lrrrr")
-    f = read("vulnerability_floors")
-    rows = [[r["residential buildings"].capitalize(), n(r.buildings), n(r.dwellings)] for _, r in f.iterrows()]
-    write("tab_floors", r"Exposed residential & Buildings & Dwellings", rows, "lrr")
 
 
 def appendix():
@@ -173,5 +160,5 @@ def appendix():
 
 
 if __name__ == "__main__":
-    sites(); regression(); classification(); exposure(); flood1910(); durations(); insurer(); appendix()
+    sites(); regression(); classification(); exposure(); durations(); insurer(); appendix()
     print("tables written to", OUT)

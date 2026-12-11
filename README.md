@@ -15,9 +15,7 @@ it combine with mapped exposure?
 | `src/` | all functions used by the notebook (one module per topic, see `src/__init__.py`) |
 | `results/` | written by the notebook: `tables/` (CSV), `figures/` (PDF, PNG; `*_report.pdf` without titles, for the report), `models/` and `cache/` (not versioned) |
 | `report/v2/` | the report: `build_tables.py` turns `results/tables` into LaTeX tables; figures are read from `results/figures` |
-| `report/v1/` | first report (frozen) |
-| `project.ipynb` | the subject |
-| `flood_utils.py`, `prepare_data.py` | supplied by the course (cross-checks; how the processed data were built) |
+| `flood_utils.py` | supplied by the course (used for two cross-checks) |
 | `data-processed/`, `data-raw/` | data, **not versioned** (see below) |
 
 ## Setup (Python 3.12, Mac or Windows)

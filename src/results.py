@@ -31,10 +31,6 @@ def save_table(df, name, index=False):
     return df
 
 
-def load_table(name):
-    return pd.read_csv(RESULTS / "tables" / f"{name}.csv")
-
-
 def save_model(obj, name):
     """Persist a fitted model (or a small dict of models and settings) to results/models/<name>.joblib."""
     out = RESULTS / "models"

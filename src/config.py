@@ -21,7 +21,6 @@ SEED_B = 20261204        # paired bootstrap and rebalancing (Sections 3.4, 3.6)
 SITE_ORDER = ["F7000001", "F4390001", "F6550001", "F4740001", "F4380002"]   # by catchment area
 SITE_SHORT = {"F7000001": "Seine – Paris", "F4390001": "Loing – Épisy", "F6550001": "Grand Morin – Pommeuse",
               "F4740001": "Yerres – Courtomer", "F4380002": "Lunain – Épisy"}
-SITE_LABELS = [SITE_SHORT[s] for s in SITE_ORDER]
 INFLUENCE_NOTE = {
     "F7000001": "Strong all season (code 3): four upstream reservoir lakes (Yonne, Seine, Marne, Aube — last in 1990); pre-1990 series deactivated",
     "F4390001": "None / low (code 1)",
@@ -38,7 +37,6 @@ MODEL_COLOR = {"Persistence": "#9c9c9c", "Elastic net": "#257de0", "Logistic (el
                "Random forest": "#00b894", "XGBoost": "#f47230"}   # categorical slots 1-3: validated all-pairs (CVD)
 BLUES = LinearSegmentedColormap.from_list("blues", ["#f5f9fe", "#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"])
 SPLIT_SHADE = {"validation": "#f3f3f3", "test": "#e6eefa"}
-GROUP_COLOR = {"Flow": "#257de0", "Upstream": "#b5179e", "Rain": "#00b894", "Season": "#f2a600", "Site": "#9c9c9c"}
 
 # ------------------------------------------------------------------ rainfall interpolation
 NEIGH_KM, MIN_N = 50.0, 3            # ordinary-kriging neighbourhood and minimum number of gauges
