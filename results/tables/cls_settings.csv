@@ -1,13 +1,13 @@
 features,threshold,model,selected,alarm_cutoff
-Base,Y95,Logistic (elastic net),"alpha=0.1, l1_ratio=0.5",0.342522067144397
+Base,Y95,Logistic (elastic net),"alpha=0.1, l1_ratio=0.5",0.3425204579272623
 Base,Y95,Random forest,"max_features=0.66, min_samples_leaf=20",0.39478887104123195
 Base,Y95,XGBoost,"learning_rate=0.05, max_depth=5, min_child_weight=10, n_estimators=100",0.3578054904937744
-Base,Y99,Logistic (elastic net),"alpha=10, l1_ratio=0.95",0.2319837208320057
+Base,Y99,Logistic (elastic net),"alpha=10, l1_ratio=0.95",0.23198561993021677
 Base,Y99,Random forest,"max_features=0.33, min_samples_leaf=20",0.37604975755970554
 Base,Y99,XGBoost,"learning_rate=0.05, max_depth=5, min_child_weight=10, n_estimators=100",0.4423966109752655
-Enriched,Y95,Logistic (elastic net),"alpha=0.1, l1_ratio=0.95",0.3889952371214854
+Enriched,Y95,Logistic (elastic net),"alpha=0.1, l1_ratio=0.95",0.3889952370455747
 Enriched,Y95,Random forest,"max_features=0.66, min_samples_leaf=20",0.48382073700800515
 Enriched,Y95,XGBoost,"learning_rate=0.05, max_depth=5, min_child_weight=1, n_estimators=200",0.3639267385005951
-Enriched,Y99,Logistic (elastic net),"alpha=0.1, l1_ratio=0.5",0.285295971673416
+Enriched,Y99,Logistic (elastic net),"alpha=0.1, l1_ratio=0.5",0.2852959707059569
 Enriched,Y99,Random forest,"max_features=0.66, min_samples_leaf=20",0.38466694224556885
 Enriched,Y99,XGBoost,"learning_rate=0.05, max_depth=5, min_child_weight=10, n_estimators=200",0.4934230446815491

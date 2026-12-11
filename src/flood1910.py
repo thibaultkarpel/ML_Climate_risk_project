@@ -1,4 +1,5 @@
 """Part 3: the frozen base model applied to the January–February 1910 Seine flood at Paris-Austerlitz (Section 5.5)."""
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -55,7 +56,7 @@ def scores(f, preds):
 
 def plot_1910(f, preds, u95):
     """Observed discharge, persistence and model forecasts; days with doubtful data shaded."""
-    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(10, 6.4), sharex=True, gridspec_kw=dict(height_ratios=[2.2, 1]))
+    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(10, 4.8), sharex=True, gridspec_kw=dict(height_ratios=[2.4, 1]))
     for d in f.date[~f.good]:
         for a in (ax, ax2):
             a.axvspan(d - pd.Timedelta(hours=12), d + pd.Timedelta(hours=12), color="#eeeeee", lw=0, zorder=0)
@@ -66,7 +67,8 @@ def plot_1910(f, preds, u95):
             ax2.plot(f.date, p - f.q_m3s, color=MODEL_COLOR[n], lw=1.6)
     ax2.plot(f.date, preds["Persistence"] - f.q_m3s, color=MODEL_COLOR["Persistence"], lw=1.6, ls="--")
     ax.axhline(u95, color=TEXT2, lw=0.8, ls=":")
-    ax.text(f.date.iloc[0], u95, " u95 (training)", va="bottom", fontsize=8, color=TEXT2)
+    ax.text(f.date.iloc[-1], u95, "u95 (training) ", va="bottom", ha="right", fontsize=8, color=TEXT2)
+    ax2.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
     ax2.axhline(0, color=TEXT2, lw=0.8)
     ax.set_ylabel("Discharge (m³/s)"); ax2.set_ylabel("Forecast − observed")
     ax.legend(loc="upper right", ncol=2)

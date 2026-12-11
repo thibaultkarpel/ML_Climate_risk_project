@@ -13,8 +13,9 @@ it combine with mapped exposure?
 |---|---|
 | `analysis.ipynb` | the analysis, fully executed (audit, exploration, Parts 1–3) |
 | `src/` | all functions used by the notebook (one module per topic, see `src/__init__.py`) |
-| `results/` | written by the notebook: `tables/` (CSV), `figures/` (PDF, PNG), `models/` (fitted Part 1 models) |
-| `report/v1/` | first report (frozen); the next version reads `results/` |
+| `results/` | written by the notebook: `tables/` (CSV), `figures/` (PDF, PNG; `*_report.pdf` without titles, for the report), `models/` and `cache/` (not versioned) |
+| `report/v2/` | the report: `build_tables.py` turns `results/tables` into LaTeX tables; figures are read from `results/figures` |
+| `report/v1/` | first report (frozen) |
 | `project.ipynb` | the subject |
 | `flood_utils.py`, `prepare_data.py` | supplied by the course (cross-checks; how the processed data were built) |
 | `data-processed/`, `data-raw/` | data, **not versioned** (see below) |
@@ -29,7 +30,10 @@ python3.12 -m venv .venv                      # Windows: py -3.12 -m venv .venv
 
 On Mac, XGBoost also needs the OpenMP runtime: `brew install libomp`.
 
-Then open `analysis.ipynb`, select the kernel *climate-risk (.venv 3.12)* and run all cells (about 20 minutes).
+Then open `analysis.ipynb`, select the kernel *climate-risk (.venv 3.12)* and run all cells: about 10 minutes the first
+time. The slow steps (model selection, fits, bootstraps) are cached in `results/cache/`, so later runs take about a
+minute. The cache key covers the cached function and its arguments, not the functions it calls: after changing code in
+`src/`, start Jupyter with `REFIT=1` (or delete `results/cache/`) to recompute everything.
 
 ## Data
 
@@ -43,5 +47,6 @@ Not in the repository. Place them as follows:
 ## Report
 
 ```bash
-cd report/v1 && tectonic report.tex
+.venv/bin/python report/v2/build_tables.py      # tables from results/tables
+cd report/v2 && tectonic report.tex             # https://tectonic-typesetting.github.io
 ```

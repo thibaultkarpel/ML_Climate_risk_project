@@ -1,0 +1,185 @@
+\documentclass[10.5pt,a4paper]{article}
+% Report v2. Tables: python report/v2/build_tables.py (reads results/tables). Figures: results/figures/*_report.pdf,
+% written by analysis.ipynb. Compile from this folder: tectonic report.tex
+\usepackage{libertinus}
+\usepackage[a4paper,margin=2.1cm,top=1.9cm,bottom=2.1cm]{geometry}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=3pt]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\definecolor{ink}{HTML}{1b64be}
+\titleformat{\section}{\large\sffamily\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.1em,topsep=2pt}
+\setlength{\textfloatsep}{10pt}\setlength{\floatsep}{8pt}\setlength{\abovecaptionskip}{3pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\arraystretch}{1.05}
+\graphicspath{{../../results/figures/}}
+\newcommand{\tab}[1]{{\small\input{tables/#1.tex}}}
+
+\title{\sffamily\bfseries Anticipating high river flows in the Seine basin\\[3pt]
+\large\mdseries Data challenge — Machine Learning for Climate Risk}
+\author{Killian Coustoulin \and Thibault Karpel}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-6mm}
+
+% ======================================================================================================
+\section{Data and forecast setup}
+
+Five gauges of the Seine basin: the regulated Seine at Paris and four tributaries in Seine-et-Marne. Discharge (Hub'Eau, daily mean) is kept only when \emph{validated and good}. This filter is not neutral: at three tributaries, 48–66\,\% of the days \emph{reported} above $u_{99}$ are rejected, so the worst floods are under-represented. Splits are chronological: training 1995–2014, validation 2015–2019 (all choices), test 2020–2024 (scored once). The forecast is issued at 00:00 on day $t$: the latest flow is $Q(t-1)$ and, since a Météo-France rain day ends at 06:00 the next morning, the latest rain is dated $t-2$ (checked by a leakage test).
+
+\textbf{Two predictor sets.} The \emph{base} set is the subject's: $Q(t-1)$, $Q(t-2)$, $Q(t-7)$, the 7-day mean, the last change, the month, and the station rain at $t-2$ and over $t-8\ldots t-2$. The \emph{enriched} set adds our two extensions: \textbf{kriged rain} at each gauge (ordinary kriging of the 69 departmental rain gauges, which beats nearest-gauge and inverse-distance interpolation in cross-validation) and \textbf{upstream discharge} (Hub'Eau gauges upstream on the same river, same quality rule). Flows enter as $\log(1+Q/\text{median})$ and every model predicts the change from $t-1$, so trees are not capped by the training maximum.
+
+% ======================================================================================================
+\section{Part 1 — Forecasting daily discharge}
+
+Four models: persistence $\hat Q(t)=Q(t-1)$, elastic net, random forest and XGBoost, tuned on validation. Errors are divided by each site's median (all days) or $u_{95}$ (high-flow days) and averaged with equal site weights; \emph{skill} is the reduction of nMAE relative to persistence.
+
+\begin{table}[h]\centering
+\caption{Test errors, 2020–2024. High: days with $Q>u_{95}$.}\label{tab:reg}
+\tab{tab_reg}
+\end{table}
+
+\begin{itemize}
+\item \textbf{The subject's predictors already beat persistence}: XGBoost by 15\,\% on all days and on high-flow days. Rain at $t-2$ is the only subject predictor that helps on high flows (Table~\ref{tab:abl}).
+\item \textbf{Our extensions add 4–7 points to every model}; the enriched random forest is best (+20\,\%). At Paris the base set is \emph{worse} than persistence on high flows; upstream discharge makes it positive (validation: −10\,\% → +15\,\%): next-day flow at Paris is already travelling down the Seine and the Marne.
+\item \textbf{Robust but short-sighted.} Tree models beat persistence in every year 2015–2019 (+13 to +21\,\%). A one-day publication delay raises all errors by 60\,\% but keeps the skill; at a 3-day lead, high-flow skill turns negative for every model.
+\end{itemize}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{fig_2_5_report.pdf}
+\caption{What XGBoost relies on (SHAP values, validation days). One dot per day; x: contribution to the forecast change of log flow (+0.1 $\approx$ +10\,\%); colour: value of the predictor.}\label{fig:shap}
+\end{figure}
+
+\textbf{What the model relies on} (Figure~\ref{fig:shap}). In the base model the recent flow carries about 70\,\% of the total contribution, led by yesterday's change. A wet past week pushes the forecast \emph{down}: once the river has responded, a recession is more likely. In the enriched model the upstream change becomes the first predictor: the model reads the flood wave arriving instead of inferring it from the local rise.
+
+% ======================================================================================================
+\section{Part 2 — Detecting high-flow events}
+
+Labels $Y_{95}$, $Y_{99}$: $Q(t)$ above the training 95th / 99th percentile. Classifiers add the log distance between $Q(t-1)$ and the threshold; the alarm cut-off maximises F1 on validation and is then frozen (F2, which favours recall, in Appendix Table~\ref{tab:cut}).
+
+\textbf{Days are not independent events.} Most exceedance days follow another exceedance day, so daily scores flatter persistence. We therefore score \emph{episodes}: runs of exceedance days, merged when less than 7 days apart (a flood dipping below the threshold for a day is one flood). An episode is \emph{detected} if an alarm falls between two days before its onset and its end, and \emph{anticipated} if the first alarm comes on or before its first day — which persistence can never do.
+
+\begin{table}[h]\centering
+\caption{Test period. Daily PR-AUC (prevalence 4.0\,\% for $Y_{95}$, 0.7\,\% for $Y_{99}$) and F1 at the frozen cut-off; episodes detected, share anticipated and false-alarm episodes.}\label{tab:cls}
+\tab{tab_cls}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{fig_3_2_report.pdf}
+\caption{When does the first alarm come? Share of test episodes, by timing of the first alarm relative to the episode's first day.}\label{fig:lead}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{At $Y_{95}$ every model beats persistence} on every year-block bootstrap resample (PR-AUC +0.10 to +0.15 for the trees). Base XGBoost anticipates 34\,\% of the 64 episodes, the enriched one 48\,\%, at the cost of 17–21 false-alarm episodes against 12 for persistence.
+\item \textbf{$Y_{99}$ cannot rank the models}: 13 test episodes, and the 90\,\% intervals of the PR-AUC gain include zero for every model.
+\item \textbf{Rebalancing does not help.} SMOTE, undersampling and class weights (training only) never improve PR-AUC ($-0.07$ to $+0.01$) and inflate probabilities unless corrected (Appendix Table~\ref{tab:rebal}). Exceedance days are consecutive days of the same few floods: interpolating between them adds no information, and the cut-off already absorbs the class imbalance.
+\end{itemize}
+
+% ======================================================================================================
+\section{Part 3 — Exposure in Paris 13\textsuperscript{e} and the 1910 flood}
+
+We overlay the 1910 flood envelope (PHEC) with recent inventories (BD TOPO buildings, BDCom 2023 shops, Apur facilities), in Lambert-93. A building is exposed if its footprint intersects the envelope; it is counted once even with several uses. Shops are points: several can share an address. This is a \emph{potential present-day exposure} to a 1910-type flood, not the 1910 damage.
+
+\begin{figure}[h]
+\begin{minipage}[c]{0.47\textwidth}\centering
+\includegraphics[width=\textwidth]{fig_5_1_report.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\textwidth}\centering
+\tab{tab_exposure}\\[6pt]
+\tab{tab_shops}
+\end{minipage}
+\caption{Paris 13\textsuperscript{e}: the PHEC envelope covers 1.4 of 7.2\,km\textsuperscript{2}. Exposed buildings hold at least 3\,119 dwellings (43 of the 130 residential buildings have no count).}\label{fig:exp}
+\end{figure}
+
+The exposure is a riverside strip, largely the recent Paris Rive Gauche district: 152 buildings, 122 shops (42\,\% cafés and restaurants) and 48 public facilities. Counts are sensitive to the rule (135 buildings if the centroid must be inside).
+
+\textbf{The 1910 flood.} We applied the \emph{frozen} base model (no refitting) to January–February 1910 at Paris-Austerlitz, with each day's rain replaced by its month's training mean.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.92\textwidth]{fig_5_2_report.pdf}
+\caption{1910 at Paris-Austerlitz: observed discharge, persistence and model forecasts (bottom: forecast error). Grey: target or one of the seven input days of doubtful quality.}\label{fig:1910}
+\end{figure}
+
+\begin{table}[h]\centering
+\caption{1910: mean absolute error in m\textsuperscript{3}/s (skill against persistence).}\label{tab:1910}
+\tab{tab_1910}
+\end{table}
+
+On the 21 good-quality days (before the rise) the models are as good as or better than persistence. \textbf{No model anticipates the rise}: with rain set to a monthly mean, the only signal is the river's own increase, so every forecast lags by about a day. The peak (2\,640\,m\textsuperscript{3}/s) is 1.7 times the largest training flow at Paris; elastic net and XGBoost under-predict the rise, the random forest follows it best. The predicted flows cannot redraw the envelope: no validated discharge–extent relation is available.
+
+% ======================================================================================================
+\section{Decision memo}
+
+\textbf{What the model can support.} A one-day-ahead forecast of daily discharge that beats persistence by 15–20\,\%, and an alarm that anticipates one third (subject predictors) to one half (with upstream data) of the moderate high-flow episodes ($Y_{95}$). It is a screening tool for the next day, not a flood warning: it says nothing about water levels, extent or damage.
+
+\textbf{Where it fails.}
+\begin{itemize}
+\item \emph{Rare floods.} $Y_{99}$ episodes are too few (13 in five years) to tell any model from persistence; beyond two days ahead the skill on high flows vanishes.
+\item \emph{Unprecedented floods.} On the 1910 flood the models lag the rise like persistence: without rain observations and upstream flows, a rise is only seen once it has begun.
+\item \emph{Biased records.} The quality filter removes many flood days. Adding the lower-quality values to training brings 30\,\% more $Y_{95}$ days but no reliable gain (Appendix Table~\ref{tab:qual}): they cannot repair the evaluation, which must stay on clean data.
+\end{itemize}
+
+\textbf{What we tested, and what it changed.}
+\begin{itemize}
+\item \emph{Local rain is poorly represented} by one gauge up to 21\,km away. Kriging the departmental network gives a rain value at each river gauge and improves high-flow skill slightly.
+\item \emph{Upstream discharge is the most useful extra data}: it turns the Paris forecast from worse to better than persistence and raises anticipated episodes from 34\,\% to 48\,\%.
+\item \emph{Events, not days.} Scoring merged episodes, and whether the alarm comes before the onset, is what separates a model from persistence; daily scores hide it.
+\item \emph{Rebalancing (SMOTE) brought nothing}; we keep the natural prevalence.
+\end{itemize}
+
+\textbf{Limits for a decision maker.}
+\begin{itemize}
+\item \emph{Regulation.} The Seine is regulated by four reservoir lakes (1949–1990) and by river works. A model learnt on 1995–2014 describes that managed river: a change in operating rules or new works would shorten its useful life. The 1910 hydrograph would not recur the same way today.
+\item \emph{Non-stationarity.} Rainfall regimes and water management both respond to a changing climate, so thresholds and models should be re-estimated as data accumulate. A trend fitted on 30 years would not by itself attribute changes to climate change.
+\item \emph{The missing link.} Combining a discharge forecast with the exposure map requires a locally validated relation between discharge, water level and flooded area (and the defences in place). Without it, the exposed counts of Part 3 describe a scenario, not a forecast.
+\end{itemize}
+
+\textbf{Data that would matter most}, in order: real-time upstream discharge (largest measured gain); hourly or radar rainfall over the whole catchment (to see a rise before it starts); reservoir releases; a rating curve and hydraulic model linking discharge to the PHEC envelope.
+
+% ======================================================================================================
+\clearpage
+\appendix
+\section*{Appendix}
+\renewcommand{\thetable}{A\arabic{table}}\setcounter{table}{0}
+\renewcommand{\thefigure}{A\arabic{figure}}\setcounter{figure}{0}
+
+\begin{table}[h]\centering
+\caption{Ablation (validation 2015–2019): XGBoost with nested predictor sets.}\label{tab:abl}
+\tab{tab_ablation}
+\end{table}
+
+\begin{table}[h]\centering
+\caption{Alarm cut-off chosen on validation by F1 or by F2 (a missed day weighs as much as four false alarms). Test period.}\label{tab:cut}
+\resizebox{\textwidth}{!}{\tab{tab_cutoff}}
+\end{table}
+
+\begin{table}[h]\centering
+\caption{Lower-quality discharge values (validated, qualified doubtful or not qualified) added to the training rows only. XGBoost, base predictors; scored on the clean validation and test rows. Last row: test PR-AUC difference with a 90\,\% year-block bootstrap interval.}\label{tab:qual}
+\resizebox{\textwidth}{!}{\tab{tab_quality}}
+\end{table}
+
+\begin{table}[h]\centering
+\caption{Rebalancing the training set (XGBoost, base predictors, test period). BSS: Brier skill score of the raw probabilities; mean probability to compare with the prevalence (4.0\,\%, 0.7\,\%).}\label{tab:rebal}
+\tab{tab_rebal}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{fig_3_1_report.pdf}
+\caption{Precision–recall curves (top; dots: frozen cut-off) and reliability diagrams (bottom), base predictors, test period.}\label{fig:pr}
+\end{figure}
+
+\textbf{Reproducibility.} \texttt{analysis.ipynb} runs end to end in about ten minutes (Python 3.12, \texttt{requirements.txt}); it writes every table and figure to \texttt{results/}, from which this report is built. The data dictionary and join rules are at the end of the notebook.
+
+\end{document}

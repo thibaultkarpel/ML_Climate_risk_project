@@ -1,5 +1,7 @@
 """All notebook figures. Each function draws one numbered figure ("Figure x.y" in its title), saves it to
 results/figures/fig_x_y.pdf and .png, and shows it."""
+import re
+
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,11 +21,26 @@ SITE_NAMES = [SITE_SHORT[s] for s in SITE_ORDER]
 
 
 def _finish(fig, fig_id):
-    """Save the figure as results/figures/fig_<id>.pdf / .png, then show it."""
+    """Save the figure as results/figures/fig_<id>.pdf / .png, then show it. The report version
+    (fig_<id>_report.pdf) has no overall title and no "Figure x.y —" prefixes: LaTeX captions replace them."""
     out = RESULTS / "figures"
     out.mkdir(parents=True, exist_ok=True)
+    stem = f"fig_{fig_id.replace('.', '_')}"
     for ext in ("pdf", "png"):
-        fig.savefig(out / f"fig_{fig_id.replace('.', '_')}.{ext}", bbox_inches="tight", dpi=150)
+        fig.savefig(out / f"{stem}.{ext}", bbox_inches="tight", dpi=150)
+    strip = lambda t: re.sub(r"^Figure [\d.]+[a-z]? — ", "", t)
+    sup = fig._suptitle.get_text() if fig._suptitle else ""
+    saved = [(ax, ax.get_title(loc="left"), ax.get_title(loc="center")) for ax in fig.axes]
+    single = sum(bool(tl or tc) for _, tl, tc in saved) == 1
+    if sup:
+        fig._suptitle.set_text("")
+    for ax, tl, tc in saved:
+        ax.set_title("" if single else strip(tl), loc="left"); ax.set_title("" if single else strip(tc), loc="center")
+    fig.savefig(out / f"{stem}_report.pdf", bbox_inches="tight")
+    if sup:
+        fig._suptitle.set_text(sup)
+    for ax, tl, tc in saved:
+        ax.set_title(tl, loc="left"); ax.set_title(tc, loc="center")
     plt.show()
 
 
@@ -395,7 +412,7 @@ def pr_and_reliability(te, r):
 def first_alarm_timing(ev_store, rows):
     """Figure 3.2: timing of the first alarm relative to the onset of each (declustered) test episode.
     `rows`: list of (feature set, model) in display order."""
-    labels = [n if fs == "–" else f"{n} ({fs.lower()})" for fs, n in rows]
+    labels = [n if fs == "–" else f"{n.replace('Logistic (elastic net)', 'Elastic net')} ({fs.lower()})" for fs, n in rows]
     fig, axes = plt.subplots(1, 2, figsize=(12, 0.42 * len(rows) + 1.4), sharey=True)
     for ax, k in zip(axes, THRESHOLDS):
         for i, (fs, n) in enumerate(rows):

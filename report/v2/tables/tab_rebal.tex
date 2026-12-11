@@ -1,0 +1,17 @@
+\begin{tabular}{llrrrr}
+\toprule
+& Training set & PR-AUC & $\Delta$ & BSS (raw) & Mean prob. \\
+\midrule
+$Y_{95}$ & No rebalancing & 0.889 & +0.000 & 0.70 & 0.039 \\
+ & SMOTE 1:1 & 0.868 & −0.021 & 0.35 & 0.086 \\
+ & SMOTE, ratio tuned & 0.884 & −0.005 & 0.69 & 0.048 \\
+ & Random undersampling, ratio tuned & 0.875 & −0.014 & 0.67 & 0.051 \\
+ & Balanced class weights & 0.876 & −0.013 & 0.22 & 0.094 \\
+\midrule
+$Y_{99}$ & No rebalancing & 0.833 & +0.000 & 0.62 & 0.007 \\
+ & SMOTE 1:1 & 0.766 & −0.067 & −0.89 & 0.035 \\
+ & SMOTE, ratio tuned & 0.777 & −0.056 & −0.01 & 0.023 \\
+ & Random undersampling, ratio tuned & 0.841 & +0.007 & 0.16 & 0.023 \\
+ & Balanced class weights & 0.816 & −0.017 & −1.09 & 0.036 \\
+\bottomrule
+\end{tabular}

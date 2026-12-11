@@ -35,7 +35,7 @@ FLOW_CLASSES = ["≤ median", "median – u95", "u95 – u99", "> u99"]
 SURFACE, TEXT, TEXT2, GRID = "#ffffff", "#191919", "#666666", "#e8e8e8"
 SITE_COLOR = dict(zip(SITE_ORDER, ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]))
 MODEL_COLOR = {"Persistence": "#9c9c9c", "Elastic net": "#257de0", "Logistic (elastic net)": "#257de0",
-               "Random forest": "#f2a600", "XGBoost": "#f47230"}
+               "Random forest": "#00b894", "XGBoost": "#f47230"}   # categorical slots 1-3: validated all-pairs (CVD)
 BLUES = LinearSegmentedColormap.from_list("blues", ["#f5f9fe", "#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"])
 SPLIT_SHADE = {"validation": "#f3f3f3", "test": "#e6eefa"}
 GROUP_COLOR = {"Flow": "#257de0", "Upstream": "#b5179e", "Rain": "#00b894", "Season": "#f2a600", "Site": "#9c9c9c"}

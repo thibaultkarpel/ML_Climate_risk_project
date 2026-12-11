@@ -56,11 +56,13 @@ def _ap_from_counts(tps, n_flagged):
     return float(max(0.0, -np.sum(np.diff(recall) * precision[:-1])))
 
 
-def best_f1_cutoff(y, p):
-    """Probability cut-off maximising F1 (chosen on validation, then frozen)."""
+def best_f1_cutoff(y, p, beta=1.0):
+    """Probability cut-off maximising F_beta (chosen on validation, then frozen). beta = 1: F1, missed exceedance
+    days and false alarms weigh the same; beta = 2: F2, a missed day weighs as much as four false alarms."""
     prec, rec, thr = precision_recall_curve(y, p)
-    f1 = 2 * prec[:-1] * rec[:-1] / np.clip(prec[:-1] + rec[:-1], 1e-12, None)
-    return thr[int(np.nanargmax(f1))]
+    b2 = beta ** 2
+    f = (1 + b2) * prec[:-1] * rec[:-1] / np.clip(b2 * prec[:-1] + rec[:-1], 1e-12, None)
+    return thr[int(np.nanargmax(f))]
 
 
 def alarm_metrics(y, alarm):

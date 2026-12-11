@@ -112,6 +112,32 @@ def settings_table(rs):
                               alarm_cutoff=r.cutoffs[(k, n)]) for r in rs for k in THRESHOLDS for n in LEARNED])
 
 
+def with_cutoff(r, va, beta):
+    """Copy of a classifier result whose learned-model alarms use the cut-off maximising validation F_beta."""
+    out = SimpleNamespace(**vars(r)); out.alarms, out.cutoffs = dict(r.alarms), {}
+    for k in THRESHOLDS:
+        for n in LEARNED:
+            out.cutoffs[(k, n)] = c = best_f1_cutoff(va[f"y{k}"].astype(int).to_numpy(), r.probs[(k, n, "validation")], beta)
+            for sp in EVAL_SPLITS:
+                out.alarms[(k, n, sp)] = r.probs[(k, n, sp)] >= c
+    return out
+
+
+def cutoff_comparison(panel, tr, va, te, rs, betas=(1, 2)):
+    """Appendix: the same classifiers with cut-offs chosen on validation by F1 and by F2; test daily and episode scores."""
+    out = []
+    for b in betas:
+        rb = [with_cutoff(r, va, b) for r in rs]
+        d = daily_scores(tr, te, rb)
+        e = episode_table(panel, te, rb)[0].rename(columns={"recall": "episode_recall"})
+        cut = pd.DataFrame([dict(threshold=f"Y{k}", features=r.label, model=n, cutoff=r.cutoffs[(k, n)])
+                            for r in rb for k in THRESHOLDS for n in LEARNED])
+        t = d.merge(e, on=["threshold", "features", "model"]).merge(cut, on=["threshold", "features", "model"], how="left")
+        out.append(t.assign(rule=f"max F{b} on validation"))
+    cols = ["threshold", "features", "model", "rule", "cutoff", "precision", "recall", "F1", "detected", "anticipated", "false_alarm_episodes"]
+    return pd.concat(out)[cols].sort_values(["threshold", "features", "model", "rule"], kind="stable").reset_index(drop=True)
+
+
 # ------------------------------------------------------------------ test scores
 def _rows(rs):
     """(feature-set label, model, result) for persistence once, then every learned model of every feature set."""
