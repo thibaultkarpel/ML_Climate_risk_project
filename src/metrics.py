@@ -48,19 +48,9 @@ def regression_scores(frame, preds):
 
 
 # ------------------------------------------------------------------ Part 2, daily scores
-def average_precision(y, score):
-    """PR-AUC, computed as step-wise average precision AP = Σₙ (Rₙ − Rₙ₋₁) Pₙ: the area under the precision–recall
-    step curve (no trapezoidal interpolation, which would be optimistic). Bit-identical to
-    sklearn.metrics.average_precision_score for binary y
-    (same stable descending sort, distinct-score thresholds and summation), without its input validation."""
-    order = np.argsort(score, kind="mergesort")[::-1]
-    s_, y_ = score[order], np.asarray(y)[order].astype(np.float64)
-    idx = np.r_[np.flatnonzero(np.diff(s_)), y_.size - 1]
-    tps = np.cumsum(y_)[idx]
-    return _ap_from_counts(tps, 1.0 + idx)
-
-
 def _ap_from_counts(tps, n_flagged):
+    """Average precision AP = Σ (Rₙ − Rₙ₋₁) Pₙ from cumulative true positives and flagged days at each distinct score
+    (same step-wise definition as sklearn.metrics.average_precision_score, no interpolation)."""
     precision = np.r_[(tps / n_flagged)[::-1], 1.0]
     recall = np.r_[(tps / tps[-1])[::-1], 0.0]
     return float(max(0.0, -np.sum(np.diff(recall) * precision[:-1])))
@@ -106,19 +96,6 @@ def decluster_flags(runs, min_gap_days):
     return keep
 
 
-def dropped_episode_days(panel, label, min_gap_days):
-    """Boolean Series on `panel`'s index: True on the exceedance days of episodes dropped by declustering."""
-    out = pd.Series(False, index=panel.index)
-    for _, g in panel.groupby("code_site", sort=False):
-        g = g.sort_values("date")
-        flag = pd.Series(g[label].eq(1).to_numpy(), index=g.date)
-        idx = pd.Series(g.index, index=g.date)
-        for (on, end), kp in zip(runs_of(flag), decluster_flags(runs_of(flag), min_gap_days)):
-            if not kp:
-                out.loc[idx.loc[on:end].to_numpy()] = True
-    return out
-
-
 def episode_eval(df, label, alarm, early=2, min_gap=None):
     """Episodes = runs of label 1 on each site's calendar. An episode is detected if an alarm falls in
     [onset − early, end]; lead = onset − first such alarm (days). Alarm runs that touch no episode window are
@@ -154,23 +131,6 @@ def episode_eval(df, label, alarm, early=2, min_gap=None):
             al_eps.append(dict(code_site=s, start=a0, end=a1, status=status))
     ev_cols = ["code_site", "onset", "end", "duration", "peak", "detected", "lead"]
     return pd.DataFrame(ev, columns=ev_cols), pd.DataFrame(al_eps, columns=["code_site", "start", "end", "status"])
-
-
-def episode_scores(p_full, frame, alarm, k, min_gap=None, split="test"):
-    """episode_eval on a panel's full calendar of `split`; alarms are issued only on the scored rows of `frame`."""
-    cal = p_full.loc[p_full.split.eq(split), ["code_site", "date", "q_m3s", f"y{k}"]]
-    cal = cal.merge(frame[["code_site", "date"]].assign(alarm=np.asarray(alarm, float)), on=["code_site", "date"],
-                    how="left", validate="one_to_one").fillna({"alarm": 0})
-    return episode_eval(cal, f"y{k}", "alarm", min_gap=min_gap)
-
-
-def episode_summary(ev, ae):
-    """Event recall, recall of episodes ≥ 3 days, share alarmed by onset and false-alarm episodes."""
-    det = ev.loc[ev.detected]
-    return dict(episodes=len(ev), event_recall=ev.detected.mean() if len(ev) else np.nan,
-                recall_3d=ev.loc[ev.duration >= 3].detected.mean() if (ev.duration >= 3).any() else np.nan,
-                by_onset=(det.lead >= 0).sum() / len(ev) if len(ev) else np.nan,
-                false_alarms=int((ae.status == "false alarm").sum()))
 
 
 LEAD_CATS = ["≥ 1 day early", "on onset day", "1 day late", "≥ 2 days late", "missed"]

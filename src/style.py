@@ -33,7 +33,7 @@ def show(df, fmt=None, caption=None, hide_index=True, precision=2):
     for c in out.columns:
         f = fmt.get(c) if isinstance(fmt, dict) else fmt
         col = out[c]
-        if f:
+        if f and (isinstance(fmt, dict) or pd.api.types.is_numeric_dtype(col)):
             out[c] = ["–" if pd.isna(v) else f.format(v) for v in col]
         elif pd.api.types.is_bool_dtype(col):
             out[c] = col.astype(str)

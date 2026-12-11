@@ -6,7 +6,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 from .config import RAW_DIR, TEXT, TEXT2
-from .plots import scalebar
+from .plots import _finish, scalebar
 
 PARIS_DIR = RAW_DIR / "data_partie3_paris 2" / "par_arrondissement"
 LAYERS = {"limit": "limite", "flood": "inondation_historique_PHEC", "res": "batiments_residentiels",
@@ -104,4 +104,4 @@ def exposure_map(L):
                label=f"Public facility inside the envelope ({int(f.exposed.sum())})")],
         loc="upper left", fontsize=8)
     ax.set_title("Figure 5.1 — Exposure inside the 1910 PHEC flood envelope, Paris 13e")
-    plt.show()
+    _finish(ax.figure, "5.1")

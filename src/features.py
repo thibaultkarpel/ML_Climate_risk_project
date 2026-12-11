@@ -12,6 +12,12 @@ def _roll(W, shift, window, min_periods):
     return W.shift(shift).rolling(window, min_periods=min_periods).mean()
 
 
+def month_terms(dates):
+    """Seasonality as in the subject's verification file: angle 2π·month/12."""
+    m = pd.DatetimeIndex(dates).month.to_numpy()
+    return np.sin(2 * np.pi * m / 12), np.cos(2 * np.pi * m / 12)
+
+
 def build_panel(q, rain, links, rain_krig, up_idx, start="1995-01-01", end="2024-12-31", kq=1, kr=2):
     """One row per site and calendar day with the predictors known at 00:00 on that day.
     kq = lag of the latest flow known at the origin (1: Q(t−1)), applied to the local and the upstream discharge;
@@ -34,17 +40,13 @@ def build_panel(q, rain, links, rain_krig, up_idx, start="1995-01-01", end="2024
     for lag in (1, 2, 7):
         cols[f"q_lag{lag}"] = long(Q.shift(lag + kq - 1))
     cols["q_mean7"] = long(_roll(Q, kq, 7, 7))
-    cols["q_mean30"] = long(_roll(Q, kq, 30, 24))
     cols["up_lag1"], cols["up_lag2"] = long(U.shift(kq)), long(U.shift(kq + 1))      # upstream index, same lag as Q
     for W, pre in [(rr, "rain"), (rk, "krain")]:                          # station proxy and kriged rainfall
         W = pd.DataFrame(W.to_numpy(float), index=days)
         cols[f"{pre}_lag2"] = long(W.shift(kr))
-        cols[f"{pre}_sum3"] = long(W.shift(kr).rolling(3, min_periods=3).sum())
         cols[f"{pre}_sum7"] = long(_roll(W, kr, 7, 6) * 7)
-        cols[f"{pre}_sum30"] = long(_roll(W, kr, 30, 24) * 30)
     p = pd.DataFrame(cols)
-    doy = p.date.dt.day_of_year
-    p["doy_sin"], p["doy_cos"] = np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25)
+    p["month_sin"], p["month_cos"] = month_terms(p.date)
     p["split"] = split_of(p.date)
     return p
 
@@ -56,13 +58,13 @@ def add_model_columns(p, q_med, thr):
     qm = p.q_med.to_numpy()
     lnorm = lambda x: np.log1p(x / qm)
     new = {"y": lnorm(p.q_m3s.to_numpy())}
-    for c in ["q_lag1", "q_lag2", "q_lag7", "q_mean7", "q_mean30"]:
+    for c in ["q_lag1", "q_lag2", "q_lag7", "q_mean7"]:
         new["l" + c] = lnorm(p[c].to_numpy())
     new["lq_change1"] = new["lq_lag1"] - new["lq_lag2"]
     lup1, lup2 = np.log1p(p.up_lag1.to_numpy()), np.log1p(p.up_lag2.to_numpy())
     new["lup_lag1"], new["lup_change1"] = lup1, lup1 - lup2
     new["lup_rel1"] = lup1 - new["lq_lag1"]                    # upstream relative to local, both log-normalised
-    for c in ["rain_lag2", "rain_sum3", "rain_sum7", "rain_sum30", "krain_lag2", "krain_sum3", "krain_sum7", "krain_sum30"]:
+    for c in ["rain_lag2", "rain_sum7", "krain_lag2", "krain_sum7"]:
         new["l" + c] = np.log1p(p[c].to_numpy())
     q_obs = p.q_m3s.to_numpy()
     for k in (95, 99):

@@ -1,0 +1,15 @@
+threshold,features,model,episodes,detected,recall,anticipated,false_alarm_episodes
+Y95,–,Persistence,64,36,0.5625,0.0,12
+Y95,Base,Logistic (elastic net),64,42,0.65625,0.296875,19
+Y95,Base,Random forest,64,39,0.609375,0.265625,14
+Y95,Base,XGBoost,64,40,0.625,0.34375,17
+Y95,Enriched,Logistic (elastic net),64,39,0.609375,0.375,20
+Y95,Enriched,Random forest,64,39,0.609375,0.1875,13
+Y95,Enriched,XGBoost,64,43,0.671875,0.484375,21
+Y99,–,Persistence,13,7,0.5384615384615384,0.0,1
+Y99,Base,Logistic (elastic net),13,7,0.5384615384615384,0.23076923076923078,1
+Y99,Base,Random forest,13,7,0.5384615384615384,0.0,0
+Y99,Base,XGBoost,13,5,0.38461538461538464,0.15384615384615385,1
+Y99,Enriched,Logistic (elastic net),13,8,0.6153846153846154,0.38461538461538464,12
+Y99,Enriched,Random forest,13,7,0.5384615384615384,0.15384615384615385,1
+Y99,Enriched,XGBoost,13,6,0.46153846153846156,0.15384615384615385,3

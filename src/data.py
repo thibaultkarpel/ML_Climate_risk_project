@@ -8,7 +8,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-from .config import (DATA, FLOW_CLASSES, INFLUENCE_NOTE, RAW_DIR, REC_A, REC_B, REC_BASE, ROOT, SITE_ORDER, SITE_SHORT,
+from .config import (DATA, FLOW_CLASSES, INFLUENCE_NOTE, RAW_DIR, ROOT, SITE_ORDER, SITE_SHORT,
                      TEST_START, VAL_START)
 
 
@@ -208,12 +208,4 @@ def test_maxima(qq, am):
         rows.append(dict(site=SITE_SHORT[s], date=r.date.date(), peak_m3s=r.q_m3s, peak_over_u99=r.q_m3s / r.u99,
                          rank_among_30_annual_maxima=rank, test_days_rejected=f"{t_.rejected.mean():.0%}"))
     return pd.DataFrame(rows)
-
-
-def quality_records(q):
-    """The three discharge records of Section 3.11 (baseline filter, record A, record B)."""
-    rep = q.q_reported_m3s
-    return {REC_BASE: q.q_m3s,
-            REC_A: rep.where(rep.ge(0) & q.code_statut.eq(16)),
-            REC_B: rep.where(rep.ge(0))}
 

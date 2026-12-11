@@ -1,4 +1,5 @@
-"""All notebook figures. Each function draws one numbered figure ("Figure x.y" in its title) and shows it."""
+"""All notebook figures. Each function draws one numbered figure ("Figure x.y" in its title), saves it to
+results/figures/fig_x_y.pdf and .png, and shows it."""
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
@@ -8,13 +9,22 @@ from matplotlib.patches import Patch
 from scipy import stats
 from sklearn.metrics import precision_recall_curve
 
-from .config import (BLUES, CLS_MODELS, FEATURE_GROUP, FLOW_CLASSES, GROUP_COLOR, MODEL_COLOR, MODELS, REBAL_VARIANTS,
-                     SITE_COLOR, SITE_ORDER, SITE_SHORT, SK_MODELS, SPLIT_SHADE, TEXT, TEXT2, THRESHOLDS)
+from .config import (BLUES, CLS_MODELS, FLOW_CLASSES, MODEL_COLOR, REBAL_VARIANTS, REG_MODELS, RESULTS, SITE_COLOR, SITE_ORDER,
+                     SITE_SHORT, SPLIT_SHADE, TEXT, TEXT2, THRESHOLDS)
 from .kriging import VARIO_MODELS
 from .metrics import LEAD_CATS, alarm_metrics, lead_category
 
 LEAD_COLORS = ["#0e3d7e", "#2370cd", "#84b9f3", "#cce3fd", "#e3e3e3"]
 SITE_NAMES = [SITE_SHORT[s] for s in SITE_ORDER]
+
+
+def _finish(fig, fig_id):
+    """Save the figure as results/figures/fig_<id>.pdf / .png, then show it."""
+    out = RESULTS / "figures"
+    out.mkdir(parents=True, exist_ok=True)
+    for ext in ("pdf", "png"):
+        fig.savefig(out / f"fig_{fig_id.replace('.', '_')}.{ext}", bbox_inches="tight", dpi=150)
+    plt.show()
 
 
 def _suptitle(fig, text):
@@ -58,7 +68,7 @@ def rejection_by_class(rej_wide):
     ax.set_title("Figure 0.1 — Are high flows rejected more often than ordinary days?")
     ax.legend(ncol=1, loc="upper left", bbox_to_anchor=(1.01, 1))
     ax.set_ylim(0, None)
-    plt.show()
+    _finish(fig, "0.1")
 
 
 def _missing_heatmap(ax, valid_share, labels, title):
@@ -92,7 +102,7 @@ def missingness(q_share, r_share, station_name):
     _missing_heatmap(axes[1], r_share, [f"{station_name[p]} ({p})" for p in r_share.index], "")
     cb = fig.colorbar(im, ax=axes, shrink=0.8, pad=0.01)
     cb.set_label("Share of days missing"); cb.outline.set_visible(False)
-    plt.show()
+    _finish(fig, "0.2")
 
 
 # ------------------------------------------------------------------ Section 1
@@ -130,7 +140,7 @@ def site_map(c77, outline, site_pts, sta_pts, links, krig_only, station_name):
         Line2D([], [], marker="^", ls="", ms=5, color="#b5b5b5", markeredgecolor="white", label=f"Other rain gauges, used for kriging ({len(krig_only)})"),
         Line2D([], [], color="#8c8c8c", lw=1, label="Gauge ↔ rain-proxy pairing")], loc="upper left")
     ax.set_title("Figure 1.1 — Pilot gauges and rain gauges (local proxies and all others used for kriging), Seine-et-Marne, EPSG:2154")
-    plt.show()
+    _finish(fig, "1.1")
 
 
 def monthly_regime(q, q_med):
@@ -148,7 +158,7 @@ def monthly_regime(q, q_med):
         ax.set_title(SITE_SHORT[s], fontsize=9.5)
     axes[0].set_ylabel("Q / training median (log)")
     _suptitle(fig, "Figure 1.2 — Monthly median (line) and 10–90 % range (band) of discharge relative to each site's median, 1995–2024")
-    plt.show()
+    _finish(fig, "1.2")
 
 
 def distributions(q):
@@ -166,7 +176,7 @@ def distributions(q):
     axes[1].set_xscale("log"); axes[1].set_xlabel("Discharge (m³/s), log bins"); axes[1].set_ylabel("Days")
     axes[1].set_title("Figure 1.3b — Log scale: each basin is roughly log-normal")
     axes[0].legend(loc="upper right")
-    plt.show()
+    _finish(fig, "1.3")
 
 
 def flood_episodes(qq, rain_cal):
@@ -192,7 +202,7 @@ def flood_episodes(qq, rain_cal):
                       + [Line2D([], [], color="#9c9c9c", ls=":", label="Reported, rejected")], loc="upper left", bbox_to_anchor=(1.01, 1))
     for ax in axes[1]:
         ax.xaxis.set_major_formatter(mpl.dates.DateFormatter("%d %b"))
-    plt.show()
+    _finish(fig, "1.4")
 
 
 def annual_maxima(am, thresholds):
@@ -214,7 +224,7 @@ def annual_maxima(am, thresholds):
         ax.set_ylim(0, g.qmax.max() * 1.25)
     axes[-1].set_xlim(1994.5, 2024.5)
     _suptitle(fig, "Figure 1.5 — Annual maximum of valid daily discharge, 1995–2024 (dashed: training u99)")
-    plt.show()
+    _finish(fig, "1.5")
 
 
 def network_by_period(c77, outline, net, site_pts):
@@ -237,7 +247,7 @@ def network_by_period(c77, outline, net, site_pts):
                         Line2D([], [], marker="o", ls="", ms=8, color="#9c9c9c", markeredgecolor="white", label="River gauge (colour = site)")],
                loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.04))
     _suptitle(fig, "Figure 1.6 — All Météo-France daily rain gauges in Seine-et-Marne, by period")
-    plt.show()
+    _finish(fig, "1.6")
 
 
 def variograms(vg, fits, best_v, variogram):
@@ -261,447 +271,180 @@ def variograms(vg, fits, best_v, variogram):
     ax.set_xlabel("Distance between gauges (km)"); ax.set_ylim(0, None); ax.set_xlim(0, 62)
     ax.set_title("Figure 1.7b — Directional variograms (±22.5°): anisotropy check")
     ax.legend(loc="lower right")
-    plt.show()
+    _finish(fig, "1.7")
 
 
 # ------------------------------------------------------------------ Section 2
-def ablation(abl, best_set):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 0.33 * len(abl) + 1.0), sharey=True)
+# ------------------------------------------------------------------ Part 1
+LEARNED_REG = REG_MODELS[1:]
+FS_STYLE = {"Base": dict(alpha=1.0, hatch=None), "Enriched": dict(alpha=0.45, hatch=None)}
+
+
+def ablation(abl):
+    """Figure 2.1: validation skill of XGBoost for nested predictor sets (the base set is the subject's)."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 0.4 * len(abl) + 1.0), sharey=True)
     yy = np.arange(len(abl))
-    for ax, col, title in zip(axes, ["skill_all", "skill_high"], ["all days", "high-flow days (Q > u95)"]):
+    for ax, col, title in zip(axes, ["skill", "skill_high"], ["all days", "high-flow days (Q > u95)"]):
         v = abl[col] * 100
-        ax.barh(yy, v, height=0.55, color=[MODEL_COLOR["HGB"] if f == best_set else "#f9b28f" for f in abl.feature_set])
+        colors = [MODEL_COLOR["XGBoost"] if f.startswith(("Base (", "Enriched")) else "#f9c3a6" for f in abl.feature_set]
+        ax.barh(yy, v, height=0.55, color=colors)
         for yb, val in zip(yy, v):
-            ax.text(val + (0.5 if val >= 0 else -0.5), yb, f"{val:+.1f}%", va="center", ha="left" if val >= 0 else "right", fontsize=8, color=TEXT)
+            ax.text(val + 0.4, yb, f"{val:+.1f}%", va="center", ha="left", fontsize=8, color=TEXT)
         ax.axvline(0, color=TEXT2, lw=0.8)
-        ax.set_xlim(min(v.min() - 8, -2), max(v.max() + 8, 2))
-        ax.set_title(f"Figure 2.1{'ab'[col == 'skill_high']} — HGB ablation, {title} (validation)")
-        ax.set_xlabel("MAE skill vs persistence (%)")
+        ax.set_xlim(min(v.min() - 3, 0), v.max() + 6)
+        ax.set_title(f"Figure 2.1{'ab'[col == 'skill_high']} — {title}")
+        ax.set_xlabel("Skill vs persistence, validation (%)")
     axes[0].set_yticks(yy, abl.feature_set); axes[0].invert_yaxis()
-    plt.show()
+    _suptitle(fig, "Figure 2.1 — What each group of predictors adds (XGBoost, validation 2015–2019)")
+    _finish(fig, "2.1")
+
+
+def test_skill(per_site):
+    """Figure 2.2: test skill vs persistence per site, base (solid) and enriched (light) predictors."""
+    pers = per_site.loc[per_site.model.eq("Persistence")].set_index("code_site")
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True)
+    ypos, h = np.arange(len(SITE_ORDER)), 0.13
+    for ax, metric, title in zip(axes, ["MAE", "MAE_high"], ["all test days", "high-flow test days (Q > u95)"]):
+        j = 0
+        for n in LEARNED_REG:
+            for fs in ("Base", "Enriched"):
+                d = per_site.loc[per_site.model.eq(f"{n} ({fs.lower()})")].set_index("code_site").reindex(SITE_ORDER)
+                v = (1 - d[metric] / pers[metric].reindex(SITE_ORDER)) * 100
+                ax.barh(ypos + (j - 2.5) * h, v, height=h * 0.92, color=MODEL_COLOR[n], alpha=FS_STYLE[fs]["alpha"])
+                j += 1
+        ax.axvline(0, color=TEXT2, lw=0.8)
+        ax.set_title(f"Figure 2.2{'ab'[metric == 'MAE_high']} — {title}")
+        ax.set_xlabel("1 − MAE(model) / MAE(persistence), %")
+    axes[0].set_yticks(ypos, SITE_NAMES); axes[0].invert_yaxis()
+    handles = [Patch(color=MODEL_COLOR[n], label=n) for n in LEARNED_REG]
+    handles += [Patch(color=TEXT2, alpha=a, label=f"{fs} predictors") for fs, a in [("Base", 1.0), ("Enriched", 0.45)]]
+    fig.legend(handles=handles, loc="outside lower center", ncol=5)
+    _suptitle(fig, "Figure 2.2 — Test skill vs persistence per site (2020–2024)")
+    _finish(fig, "2.2")
 
 
 def rolling_origin(ro):
+    """Figure 2.3: skill of each model when trained on all years before Y and scored on Y (base predictors)."""
     fig, ax = plt.subplots(figsize=(6.5, 3))
-    for n in SK_MODELS:
-        ax.plot(ro.year, ro[n] * 100, marker="o", ms=7, color=MODEL_COLOR[n], markeredgecolor="white", markeredgewidth=1.5)
+    for n in LEARNED_REG:
+        ax.plot(ro.year, ro[n] * 100, marker="o", ms=7, color=MODEL_COLOR[n], markeredgecolor="white", markeredgewidth=1.5, label=n)
     ax.axhline(0, color=TEXT2, lw=0.8)
     ax.set_xticks(ro.year); ax.set_xlim(2014.7, 2019.3)
-    ax.set_ylabel("MAE skill vs persistence (%)")
-    ax.set_title("Figure 2.2 — Rolling-origin skill (pooled, equal site weights)")
-    ax.legend(handles=[Line2D([], [], color=MODEL_COLOR[n], marker="o", label=n) for n in SK_MODELS], loc="lower left")
-    plt.show()
-
-
-def test_skill(skill):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
-    ypos, h = np.arange(len(SITE_ORDER)), 0.27
-    for ax, metric, title in zip(axes, ["MAE", "MAE_high"], ["All test days", "High-flow test days (Q > u95)"]):
-        d = skill.loc[skill.metric.eq(metric)].set_index("code_site").reindex(SITE_ORDER)
-        for k, n in enumerate(SK_MODELS):
-            vals = d[n] * 100
-            ax.barh(ypos + (k - 1) * h, vals, height=h * 0.92, color=MODEL_COLOR[n], label=n)
-            for yb, v in zip(ypos + (k - 1) * h, vals):
-                if np.isfinite(v):
-                    ax.text(v + (1 if v >= 0 else -1), yb, f"{v:.0f}%", va="center", ha="left" if v >= 0 else "right", fontsize=7.5, color=TEXT)
-        ax.axvline(0, color=TEXT2, lw=0.8)
-        ax.set_title(f"Figure 2.3{'ab'[metric == 'MAE_high']} — MAE skill vs persistence: {title}")
-        ax.set_xlabel("1 − MAE(model) / MAE(persistence), %")
-        lo, hi_ = np.nanmin(d[SK_MODELS].to_numpy()) * 100, np.nanmax(d[SK_MODELS].to_numpy()) * 100
-        ax.set_xlim(min(lo - 12, -5), max(hi_ + 12, 5))
-    axes[0].set_yticks(ypos, SITE_NAMES); axes[0].invert_yaxis()
-    axes[1].legend(loc="lower right")
-    plt.show()
-
-
-def forecast_scatter(te):
-    fig, axes = plt.subplots(1, 5, figsize=(13, 3))
-    for ax, s in zip(axes, SITE_ORDER):
-        g = te.loc[te.code_site.eq(s)]
-        ax.scatter(g.q_m3s, g.pred_hgb, s=6, color=SITE_COLOR[s], alpha=0.35, lw=0)
-        lim = [max(g.q_m3s.min(), 1e-3) * 0.8, max(g.q_m3s.max(), g.pred_hgb.max()) * 1.2]
-        ax.plot(lim, lim, color=TEXT, lw=0.8)
-        ax.axvline(g.u95.iloc[0], color=TEXT2, lw=0.8, ls="--")
-        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(lim); ax.set_ylim(lim)
-        ax.set_title(SITE_SHORT[s], fontsize=9.5); ax.set_xlabel("Observed (m³/s)")
-    axes[0].set_ylabel("HGB forecast (m³/s)")
-    _suptitle(fig, "Figure 2.4 — HGB test forecasts vs observations (log–log; dashed: u95; line: 1:1)")
-    plt.show()
-
-
-def _group_legend(ax, features, loc="lower right"):
-    groups = {FEATURE_GROUP[f] for f in features}
-    ax.legend(handles=[Patch(color=c, label=g) for g, c in GROUP_COLOR.items() if g in groups], loc=loc)
-
-
-def rf_importance(rf_imp):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
-    for ax, col, title in zip(axes, ["MDI", "MDA share"], ["MDI (training)", "MDA (validation)"]):
-        ax.barh(rf_imp.feature, rf_imp[col], color=[GROUP_COLOR[FEATURE_GROUP[f]] for f in rf_imp.feature], height=0.6)
-        ax.set_title(f"Figure 2.6{'ab'[col != 'MDI']} — RF importance: {title}", fontsize=9.5)
-        ax.set_xlabel("Share of total importance")
-    _group_legend(axes[1], rf_imp.feature)
-    plt.show()
+    ax.set_ylabel("Skill vs persistence (%)")
+    ax.set_title("Figure 2.3 — Rolling-origin skill, base predictors")
+    ax.legend(loc="lower left")
+    _finish(fig, "2.3")
 
 
 def lead_time(info_res):
+    """Figure 2.4: test error when the forecast is issued 1, 2 or 3 days ahead, or published one day late."""
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.4))
     lead_res = info_res.loc[info_res.variant.ne("Publication delay (1 day)")]
     delay_res = info_res.loc[info_res.variant.eq("Publication delay (1 day)")]
     for ax, col, title in zip(axes, ["nMAE", "nMAE_high"], ["all days (error / median)", "high-flow days (error / u95)"]):
-        for n in MODELS:
+        for n in REG_MODELS:
             d = lead_res.loc[lead_res.model.eq(n)].sort_values("lead_days")
             ax.plot(d.lead_days, d[col] * 100, marker="o", ms=7, color=MODEL_COLOR[n], markeredgecolor="white",
                     markeredgewidth=1.5, ls="--" if n == "Persistence" else "-")
             ax.scatter([1.1], delay_res.loc[delay_res.model.eq(n), col] * 100, marker="D", s=34, facecolor="white",
                        edgecolor=MODEL_COLOR[n], lw=1.5, zorder=4)
-        ax.set_xticks([1, 2, 3], ["1 day (baseline)", "2 days", "3 days"]); ax.set_xlim(0.8, 3.2)
+        ax.set_xticks([1, 2, 3], ["1 day", "2 days", "3 days"]); ax.set_xlim(0.8, 3.2)
         ax.set_ylabel("Pooled nMAE (%)"); ax.set_ylim(0, None)
-        ax.set_title(f"Figure 2.7{'ab'[col == 'nMAE_high']} — Test error vs lead time, {title}")
-    axes[0].legend(handles=[Line2D([], [], color=MODEL_COLOR[n], marker="o", ls="--" if n == "Persistence" else "-", label=n) for n in MODELS]
+        ax.set_title(f"Figure 2.4{'ab'[col == 'nMAE_high']} — {title}")
+    axes[0].legend(handles=[Line2D([], [], color=MODEL_COLOR[n], marker="o", ls="--" if n == "Persistence" else "-", label=n) for n in REG_MODELS]
                    + [Line2D([], [], marker="D", ls="", markerfacecolor="white", markeredgecolor=TEXT2, label="1-day publication delay")],
                    loc="lower right", ncol=2)
-    plt.show()
+    _suptitle(fig, "Figure 2.4 — Test error vs lead time, base predictors")
+    _finish(fig, "2.4")
 
 
-def spatial_transfer(holdout):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 3.9), sharey=True)
-    ypos, h = np.arange(len(SITE_ORDER)), 0.2
-    style = [("HGB, site seen", "HGB", 1.0), ("HGB, site held out", "HGB", 0.35),
-             ("Random forest, site seen", "Random forest", 1.0), ("Random forest, site held out", "Random forest", 0.35)]
-    for ax, col, title in zip(axes, ["skill", "skill_high"], ["all test days", "high-flow test days (Q > u95)"]):
-        d = holdout.pivot(index="site", columns="model", values=col).reindex(SITE_NAMES)
-        for j, (n, c_, a_) in enumerate(style):
-            ax.barh(ypos + (j - 1.5) * h, d[n] * 100, height=h * 0.9, color=MODEL_COLOR[c_], alpha=a_, label=n)
-        ax.axvline(0, color=TEXT2, lw=0.8)
-        ax.set_xlabel("MAE skill vs persistence (%)")
-        ax.set_title(f"Figure 2.8{'ab'[col == 'skill_high']} — Spatial transfer, {title}")
-    axes[0].set_yticks(ypos, SITE_NAMES); axes[0].invert_yaxis()
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncol=4, frameon=False)
-    plt.show()
+# ------------------------------------------------------------------ Part 2
+def _reliability_points(p, y, bins=np.array([0, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0]), min_n=10):
+    d = (pd.DataFrame({"b": np.digitize(p, bins[1:-1]), "p": p, "y": y}).groupby("b")
+         .agg(p=("p", "mean"), y=("y", "mean"), n=("y", "size")))
+    return d.loc[d.n >= min_n]
 
 
-# ------------------------------------------------------------------ Section 3
-def pr_curves(te, r):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-    for ax, k in zip(axes, THRESHOLDS):
+def pr_and_reliability(te, r):
+    """Figure 3.1: precision–recall curves (dots: frozen alarm cut-off) and reliability, Y95 and Y99, one feature set."""
+    fig, axes = plt.subplots(2, 2, figsize=(11, 8))
+    for j, k in enumerate(THRESHOLDS):
         y = te[f"y{k}"].astype(int).to_numpy()
+        ax = axes[0, j]
         for name in CLS_MODELS:
             prec, rec, _ = precision_recall_curve(y, r.scores[(k, name, "test")])
-            ax.plot(rec, prec, color=MODEL_COLOR[name], lw=1.8 if name != "Persistence" else 1.4,
-                    ls="--" if name == "Persistence" else "-", label=name, drawstyle="steps-post")
+            ax.plot(rec, prec, color=MODEL_COLOR[name], lw=1.8, ls="--" if name == "Persistence" else "-", label=name, drawstyle="steps-post")
             pr_, rc_, _ = alarm_metrics(y, r.alarms[(k, name, "test")])
             ax.scatter([rc_], [pr_], s=60, color=MODEL_COLOR[name], edgecolor="white", lw=2, zorder=5)
         ax.axhline(y.mean(), color=TEXT2, lw=0.8)
         ax.text(0.99, y.mean(), f"prevalence {y.mean():.1%}", ha="right", va="bottom", fontsize=7.5, color=TEXT2)
-        ax.set_xlim(0, 1); ax.set_ylim(0, 1.02)
-        ax.set_xlabel("Recall"); ax.set_ylabel("Precision")
-        ax.set_title(f"Figure 3.1{'ab'[k == 99]} — Precision–recall, Y{k} (test; dots = frozen cut-off)")
-    axes[1].legend(loc="lower left")
-    plt.show()
-
-
-def reliability(te, r):
-    bins = np.array([0, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0])
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-    for ax, k in zip(axes, THRESHOLDS):
-        y = te[f"y{k}"].astype(int).to_numpy()
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1.02); ax.set_xlabel("Recall"); ax.set_ylabel("Precision")
+        ax.set_title(f"Figure 3.1{'ab'[j]} — Precision–recall, Y{k}")
+        ax = axes[1, j]
         for name in CLS_MODELS[1:]:
-            p = r.probs[(k, name, "test")]
-            dfc = (pd.DataFrame({"b": np.digitize(p, bins[1:-1]), "p": p, "y": y}).groupby("b")
-                     .agg(p=("p", "mean"), y=("y", "mean"), n=("y", "size")))
-            dfc = dfc.loc[dfc.n >= 10]
-            ax.plot(dfc.p, dfc.y, color=MODEL_COLOR[name], marker="o", ms=6, markeredgecolor="white", markeredgewidth=1.5, label=name)
+            d = _reliability_points(r.probs[(k, name, "test")], y)
+            ax.plot(d.p, d.y, color=MODEL_COLOR[name], marker="o", ms=6, markeredgecolor="white", markeredgewidth=1.5, label=name)
         ax.plot([0, 1], [0, 1], color=TEXT, lw=0.8)
-        ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-        ax.set_xlabel("Mean forecast probability (bin)"); ax.set_ylabel("Observed frequency")
-        ax.set_title(f"Figure 3.2{'ab'[k == 99]} — Reliability, Y{k} (test; bins with ≥ 10 days)")
-    axes[0].legend(loc="upper left")
-    plt.show()
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_xlabel("Mean forecast probability (bin)"); ax.set_ylabel("Observed frequency")
+        ax.set_title(f"Figure 3.1{'cd'[j]} — Reliability, Y{k} (bins with ≥ 10 days)")
+    axes[0, 1].legend(loc="lower left"); axes[1, 0].legend(loc="upper left")
+    _suptitle(fig, f"Figure 3.1 — Ranking and calibration on the test period, {r.label.lower()} predictors")
+    _finish(fig, "3.1")
 
 
-def first_alarm_timing(ev_store):
-    fig, axes = plt.subplots(1, 2, figsize=(12, 2.8), sharey=True)
+def first_alarm_timing(ev_store, rows):
+    """Figure 3.2: timing of the first alarm relative to the onset of each (declustered) test episode.
+    `rows`: list of (feature set, model) in display order."""
+    labels = [n if fs == "–" else f"{n} ({fs.lower()})" for fs, n in rows]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 0.42 * len(rows) + 1.4), sharey=True)
     for ax, k in zip(axes, THRESHOLDS):
-        for i, name in enumerate(CLS_MODELS):
-            share = pd.Series(lead_category(ev_store[(k, name)])).value_counts(normalize=True).reindex(LEAD_CATS).fillna(0)
+        for i, (fs, n) in enumerate(rows):
+            ev = ev_store[(fs, k, n)]
+            share = pd.Series(lead_category(ev)).value_counts(normalize=True).reindex(LEAD_CATS).fillna(0)
             _stacked_shares(ax, i, share, LEAD_CATS, LEAD_COLORS, height=0.6, light_from=2, lw=2)
-        ax.set_xlim(0, 100); ax.set_xlabel(f"% of {len(ev_store[(k, 'Persistence')])} test episodes")
-        ax.set_title(f"Figure 3.3{'ab'[k == 99]} — Timing of the first alarm, Y{k}")
+        ax.set_xlim(0, 100); ax.set_xlabel(f"% of {len(ev_store[(rows[0][0], k, rows[0][1])])} test episodes")
+        ax.set_title(f"Figure 3.2{'ab'[k == 99]} — Y{k}")
         ax.grid(False, axis="y")
-    axes[0].set_yticks(range(len(CLS_MODELS)), CLS_MODELS); axes[0].invert_yaxis()
-    fig.legend(handles=[Patch(color=c, label=l) for l, c in zip(LEAD_CATS, LEAD_COLORS)], loc="lower center", ncol=5,
-               bbox_to_anchor=(0.5, -0.12))
-    plt.show()
+    axes[0].set_yticks(range(len(rows)), labels); axes[0].invert_yaxis()
+    fig.legend(handles=[Patch(color=c, label=l) for l, c in zip(LEAD_CATS, LEAD_COLORS)], loc="outside lower center", ncol=5)
+    _suptitle(fig, "Figure 3.2 — When does the first alarm come? (episodes less than 7 days apart merged)")
+    _finish(fig, "3.2")
 
 
-def pr_auc_intervals(boot, cls_test):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 2.8), sharey=True)
+def pr_auc_intervals(boot, daily):
+    """Figure 3.3: test PR-AUC with its 90 % year-block bootstrap interval."""
+    labels = [n if fs == "–" else f"{n} ({fs.lower()})" for fs, n in zip(boot.features, boot.model)]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 0.4 * len(boot) / 2 + 1.4), sharey=True)
     for ax, k in zip(axes, THRESHOLDS):
-        d = boot.loc[boot.threshold.eq(f"Y{k}")].set_index("model").reindex(CLS_MODELS)
-        for i, name in enumerate(CLS_MODELS):
-            ax.plot([d.PR_AUC_lo[name], d.PR_AUC_hi[name]], [i, i], color=MODEL_COLOR[name], lw=2)
-            ax.scatter(d.PR_AUC[name], i, s=70, color=MODEL_COLOR[name], edgecolor="white", lw=2, zorder=3)
-            ax.text(d.PR_AUC_hi[name] + 0.02, i, f"{d.PR_AUC[name]:.2f}", va="center", fontsize=8, color=TEXT)
-        prev = cls_test.loc[cls_test.threshold.eq(f"Y{k}"), "prevalence"].iloc[0]
-        ax.axvline(prev, color=TEXT2, lw=0.8, ls="--"); ax.text(prev + 0.01, 0.5, "prevalence", fontsize=7.5, color=TEXT2, va="center")
-        ax.set_xlim(0, 1.05); ax.set_xlabel("PR-AUC (test), 90 % year-block interval")
-        ax.set_title(f"Figure 3.4{'ab'[k == 99]} — PR-AUC with bootstrap interval, Y{k}")
-    axes[0].set_yticks(range(len(CLS_MODELS)), CLS_MODELS); axes[0].invert_yaxis()
-    plt.show()
+        b = boot.loc[boot.threshold.eq(f"Y{k}")].reset_index(drop=True)
+        d = daily.loc[daily.threshold.eq(f"Y{k}")].reset_index(drop=True)
+        for i, row in b.iterrows():
+            c = MODEL_COLOR[row.model]
+            ax.plot([row.PR_AUC_lo, row.PR_AUC_hi], [i, i], color=c, lw=2, alpha=1 if row.features != "Enriched" else 0.5)
+            ax.scatter(d.PR_AUC[i], i, s=60, color=c, edgecolor="white", lw=2, zorder=3, alpha=1 if row.features != "Enriched" else 0.5)
+            ax.text(row.PR_AUC_hi + 0.015, i, f"{d.PR_AUC[i]:.2f}", va="center", fontsize=8, color=TEXT)
+        ax.set_xlim(0.4, 1.05); ax.set_xlabel("PR-AUC (test), 90 % interval over test years")
+        ax.set_title(f"Figure 3.3{'ab'[k == 99]} — Y{k}")
+    n = len(boot) // 2
+    axes[0].set_yticks(range(n), labels[:n]); axes[0].invert_yaxis()
+    _suptitle(fig, "Figure 3.3 — PR-AUC with year-block bootstrap interval")
+    _finish(fig, "3.3")
 
 
-def return_levels(gev, amx, thresholds):
-    fitted = [s for s in SITE_ORDER if s in gev]
-    fig, axes = plt.subplots(1, len(fitted), figsize=(4.2 * len(fitted), 3.5))
-    Tgrid = np.logspace(np.log10(1.05), np.log10(500), 200)
-    for ax, s in zip(np.atleast_1d(axes), fitted):
-        c, loc, scale = gev[s]["params"]
-        bp = gev[s]["boot_params"]
-        bc = stats.genextreme.isf(1 / Tgrid[None, :], bp[:, :1], bp[:, 1:2], bp[:, 2:3])
-        band_lo, band_hi = np.percentile(bc, 5, axis=0), np.percentile(bc, 95, axis=0)
-        ax.fill_between(Tgrid, band_lo, band_hi, color=SITE_COLOR[s], alpha=0.15, lw=0)
-        ax.plot(Tgrid, stats.genextreme.isf(1 / Tgrid, c, loc, scale), color=SITE_COLOR[s])
-        xs = np.sort(gev[s]["x"]); n = len(xs)
-        T_emp = 1 / (1 - (np.arange(1, n + 1) - 0.44) / (n + 0.12))          # Gringorten plotting positions
-        ax.scatter(T_emp, xs, s=32, color=SITE_COLOR[s], edgecolor="white", lw=1.5, zorder=3)
-        later = amx.loc[amx.code_site.eq(s) & amx.hy.ge(2015) & amx.amax.notna()].nlargest(1, "amax")
-        for r in later.itertuples():
-            ax.axhline(r.amax, color=TEXT2, lw=0.8, ls=":")
-            ax.text(1.07, r.amax, f"largest 2015–2024 max ({int(r.hy) - 1}/{str(int(r.hy))[-2:]})", fontsize=7, color=TEXT2, va="bottom")
-        ax.axhline(thresholds.u99[s], color=TEXT2, lw=0.8, ls="--")
-        ax.text(450, thresholds.u99[s], "daily u99", fontsize=7, color=TEXT2, va="bottom", ha="right")
-        ax.set_xscale("log"); ax.set_xticks([2, 10, 100], ["2", "10", "100"]); ax.set_xlim(1.05, 500)
-        ax.set_title(SITE_SHORT[s], fontsize=9.5); ax.set_xlabel("Return period (years)")
-        ax.set_ylim(0, max(band_hi[Tgrid <= 200].max(), later.amax.max()) * 1.08)
-    np.atleast_1d(axes)[0].set_ylabel("Annual max daily Q (m³/s)")
-    _suptitle(fig, "Figure 3.5 — GEV return levels from training annual maxima (band: 90 % bootstrap; dots: training maxima; dotted: largest 2015–2024 maximum)")
-    plt.show()
-
-
-# ------------------------------------------------------------------ Sections 2.11 and 3.8 (forward selection)
-def forward_path(path, col, best, title, secondary=None, from_step=0, ax=None):
-    """Figures 2.9 and 3.6: validation score after each forward-selection step, coloured by predictor group.
-    `secondary` (column, label) is drawn as a second line; steps before `from_step` are left out of the plot."""
-    pct = col.endswith("nMAE")
-    path = path.loc[path.step >= from_step]
-    standalone = ax is None
-    if standalone:
-        fig, ax = plt.subplots(figsize=(10, 4.2))
-    x = path.step.to_numpy()
-    lines = [(col, "#9c9c9c", "-")] + ([(secondary[0], "#cfcfcf", "--")] if secondary else [])
-    for c_, color, ls in lines:
-        ax.plot(x, path[c_] * (100 if pct else 1), color=color, lw=1.4, ls=ls, zorder=1)
-    for xi, v, g in zip(x, path[col], path.group):
-        ax.scatter(xi, v * (100 if pct else 1), s=50, color=GROUP_COLOR.get(g, "#9c9c9c"), edgecolor="white", lw=1.5, zorder=3)
-    if secondary:
-        ax.text(x[-1] + 0.2, path[secondary[0]].iloc[-1] * (100 if pct else 1), secondary[1], va="center", fontsize=7.5, color=TEXT2)
-        ax.text(x[-1] + 0.2, path[col].iloc[-1] * (100 if pct else 1), "all days" if pct else "", va="center", fontsize=7.5, color=TEXT2)
-    ax.axvline(best, color=TEXT, lw=0.8, ls="--")
-    ax.text(best + 0.15, ax.get_ylim()[1], " best on validation", va="top", fontsize=7.5, color=TEXT2)
-    labels = ["site only" if s == 0 else a for s, a in zip(path.step, path.added)]
-    ax.set_xticks(x, labels, rotation=55, ha="right", fontsize=8)
-    ax.set_xlim(x[0] - 0.5, x[-1] + (2.2 if secondary else 0.5))
-    ax.set_ylabel("validation nMAE (%)" if pct else "validation PR-AUC")
-    ax.set_title(title)
-    ax.legend(handles=[Patch(color=c, label=g) for g, c in GROUP_COLOR.items() if g in set(path.group)],
-              loc="upper right" if pct else "lower right", title="Group of the added predictor", title_fontsize=7.5)
-    if standalone:
-        plt.show()
-
-
-# ------------------------------------------------------------------ Section 3.9 (rebalancing)
-REBAL_COLOR = dict(zip(REBAL_VARIANTS, ["#191919", "#257de0", "#00b894", "#f47230", "#ee7fac", "#f2a600"]))
-
-
-def rebalancing(reb, probs, te):
-    """Figure 3.7: (a) test PR-AUC per variant and threshold, (b) reliability of raw vs prior-corrected SMOTE, Y95."""
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.2), width_ratios=[1.25, 1])
-    ax = axes[0]
+def rebalancing(reb):
+    """Figure 3.4: test PR-AUC of each rebalancing variant (raw probabilities), Y95 and Y99."""
+    fig, ax = plt.subplots(figsize=(8, 3))
     raw = reb.loc[reb.probabilities.eq("raw")]
     for j, k in enumerate(THRESHOLDS):
         d = raw.loc[raw.threshold.eq(f"Y{k}")].set_index("variant").reindex(REBAL_VARIANTS)
         for i, name in enumerate(REBAL_VARIANTS):
-            ax.scatter(d.test_PR_AUC[name], i + (j - 0.5) * 0.28, s=60, marker="o" if k == 95 else "D",
-                       color=REBAL_COLOR[name], edgecolor="white", lw=1.5, zorder=3)
-            ax.text(d.test_PR_AUC[name] + 0.008, i + (j - 0.5) * 0.28, f"Y{k} {d.test_PR_AUC[name]:.2f}", va="center",
-                    fontsize=7, color=TEXT2)
-        ref = d.test_PR_AUC["No rebalancing"]
-        ax.axvline(ref, color=TEXT2, lw=0.7, ls=":" if k == 95 else "--")
+            yb = i + (j - 0.5) * 0.3
+            ax.scatter(d.test_PR_AUC[name], yb, s=55, marker="o" if k == 95 else "D", color=MODEL_COLOR["XGBoost"] if k == 95 else TEXT2,
+                       edgecolor="white", lw=1.5, zorder=3)
+            ax.text(d.test_PR_AUC[name] + 0.006, yb, f"Y{k} {d.test_PR_AUC[name]:.2f}", va="center", fontsize=7, color=TEXT2)
+        ax.axvline(d.test_PR_AUC["No rebalancing"], color=TEXT2, lw=0.7, ls=":" if k == 95 else "--")
     ax.set_yticks(range(len(REBAL_VARIANTS)), REBAL_VARIANTS); ax.invert_yaxis()
-    lo, hi = raw.test_PR_AUC.min(), raw.test_PR_AUC.max()
-    ax.set_xlim(lo - 0.01, hi + 0.035)
-    ax.set_xlabel("Test PR-AUC (circles: Y95, diamonds: Y99; vertical lines: no rebalancing)")
-    ax.set_title("Figure 3.7a — Test PR-AUC by rebalancing variant (raw probabilities)")
-    ax = axes[1]
-    y = te["y95"].astype(int).to_numpy()
-    bins = np.array([0, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0])
-    for (name, corr), ls, lab in [(("No rebalancing", False), "-", "No rebalancing"),
-                                  (("SMOTE 1:1", False), "--", "SMOTE 1:1, raw"),
-                                  (("SMOTE 1:1", True), "-", "SMOTE 1:1, prior-corrected")]:
-        p = probs[(95, name, corr)]
-        dfc = (pd.DataFrame({"b": np.digitize(p, bins[1:-1]), "p": p, "y": y}).groupby("b")
-                 .agg(p=("p", "mean"), y=("y", "mean"), n=("y", "size")))
-        dfc = dfc.loc[dfc.n >= 10]
-        ax.plot(dfc.p, dfc.y, ls=ls, color=REBAL_COLOR[name], marker="o", ms=5, markeredgecolor="white", label=lab)
-    ax.plot([0, 1], [0, 1], color=TEXT, lw=0.8)
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-    ax.set_xlabel("Mean forecast probability (bin)"); ax.set_ylabel("Observed frequency")
-    ax.set_title("Figure 3.7b — Reliability, Y95 (test)")
-    ax.legend(loc="upper left")
-    plt.show()
-
-
-# ------------------------------------------------------------------ Section 3.10 (declustered events)
-def declustered(dec):
-    """Figure 3.8: event recall and share of episodes alarmed by onset, all episodes vs declustered episodes."""
-    models_ = dec.model.unique().tolist()
-    fig, axes = plt.subplots(1, 2, figsize=(13, 3.9), sharey=True)
-    h = 0.2
-    for ax, k in zip(axes, THRESHOLDS):
-        d = dec.loc[dec.threshold.eq(f"Y{k}")].set_index("model").reindex(models_)
-        yy = np.arange(len(models_))
-        for off, col, color, lab in [(-1.5, "recall_all", "#cce3fd", "event recall, all episodes"),
-                                     (-0.5, "recall_declustered", "#2370cd", "event recall, declustered"),
-                                     (0.5, "by_onset_all", "#fde0c8", "alarmed by onset, all episodes"),
-                                     (1.5, "by_onset_declustered", "#f47230", "alarmed by onset, declustered")]:
-            ax.barh(yy + off * h, d[col] * 100, height=h * 0.95, color=color, label=lab)
-        ax.set_xlim(0, 100); ax.set_xlabel("% of test episodes")
-        n_all, n_d = int(d.episodes_all.iloc[0]), int(d.episodes_declustered.iloc[0])
-        ax.set_title(f"Figure 3.8{'ab'[k == 99]} — Y{k}: {n_all} episodes, {n_d} after declustering")
-        ax.grid(False, axis="y")
-    axes[0].set_yticks(np.arange(len(models_)), models_); axes[0].invert_yaxis()
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncol=4, frameon=False)
-    plt.show()
-
-
-# ------------------------------------------------------------------ Section 2.12 (target scale)
-def target_scale(tab):
-    """Figure 2.10: validation (hollow) and test (filled) pooled nMAE of every target variant, all days and high-flow days."""
-    tab = tab.reset_index(drop=True)
-    labels = [f"{m_} · {t_}" for m_, t_ in zip(tab.model, tab.target)]
-    yy = np.arange(len(tab))
-    fig, axes = plt.subplots(1, 2, figsize=(13, 0.42 * len(tab) + 1.4), sharey=True)
-    for ax, col, title in [(axes[0], "nMAE", "all days (/ site median)"), (axes[1], "nMAE_high", "high-flow days (/ u95)")]:
-        for i, r in tab.iterrows():
-            color = MODEL_COLOR["HGB" if r.model == "HGB" else "Random forest"]
-            v, t = r[f"val_{col}"] * 100, r[f"test_{col}"] * 100
-            ax.plot([v, t], [i, i], color="#cfcfcf", lw=1.2, zorder=1)
-            ax.scatter(v, i, s=46, facecolor="white", edgecolor=color, lw=1.6, zorder=3)
-            ax.scatter(t, i, s=46, color=color, edgecolor="white", lw=1.2, zorder=3)
-            if r["best_val_all_days" if col == "nMAE" else "best_val_high_flow"]:
-                ax.text(max(v, t) + 0.15, i, "best on validation", va="center", fontsize=7, color=TEXT2)
-        ax.set_xlabel(f"nMAE, {title} (%)")
-        ax.set_title(f"Figure 2.10{'ab'[col == 'nMAE_high']} — Target scale, {title.split(' (')[0]}")
-        ax.grid(False, axis="y")
-    axes[0].set_yticks(yy, labels, fontsize=8); axes[0].invert_yaxis()
-    axes[1].legend(handles=[Line2D([], [], marker="o", ls="", ms=7, markerfacecolor="white", markeredgecolor=TEXT2, label="validation"),
-                            Line2D([], [], marker="o", ls="", ms=7, color=TEXT2, label="test")], loc="lower right")
-    plt.show()
-
-
-# ------------------------------------------------------------------ Section 2.8 (SHAP values)
-SHAP_CMAP = mpl.colors.LinearSegmentedColormap.from_list("low_high", ["#257de0", "#c8c8c8", "#f47230"])
-
-
-def _beeswarm(ax, phi, X, groups, max_display, rng):
-    order = phi.abs().mean().sort_values(ascending=False).index[:max_display]
-    for i, f in enumerate(order):
-        v = phi[f].to_numpy()
-        hist, edges = np.histogram(v, bins=80)
-        dens = hist[np.clip(np.digitize(v, edges) - 1, 0, len(hist) - 1)] / hist.max()
-        y = i + rng.uniform(-1, 1, len(v)) * 0.4 * np.sqrt(dens)
-        x = X[f]
-        if isinstance(x.dtype, pd.CategoricalDtype):
-            c = np.array([mpl.colors.to_rgba("#9c9c9c")] * len(v))
-        else:
-            pct = x.rank(pct=True).to_numpy()
-            c = SHAP_CMAP(np.nan_to_num(pct, nan=0.5))
-            c[np.isnan(pct)] = mpl.colors.to_rgba("#e3e3e3")
-        ax.scatter(v, y, c=c, s=2.5, lw=0, alpha=0.7, rasterized=True)
-    ax.axvline(0, color=TEXT2, lw=0.8)
-    ax.set_yticks(range(len(order)), order)
-    ax.tick_params(axis="y", pad=12)
-    tr = mpl.transforms.blended_transform_factory(ax.transAxes, ax.transData)
-    ax.scatter(np.full(len(order), -0.012), range(len(order)), transform=tr, marker="s", s=22, clip_on=False,
-               color=[GROUP_COLOR.get(groups.get(f, "Flow"), "#9c9c9c") for f in order])
-    ax.set_ylim(len(order) - 0.4, -0.6)
-    ax.grid(False, axis="y")
-    return order
-
-
-def shap_beeswarm(panels, title, max_display=21):
-    """Figure 2.5: SHAP beeswarm per model. `panels` = list of (phi, X, panel title, x label). One dot per
-    validation day; colour = the predictor's value (percentile: blue low, grey median, orange high; light grey missing,
-    grey for the site indicator); square = predictor group."""
-    rng = np.random.default_rng(0)
-    n = max(min(max_display, p[0].shape[1]) for p in panels)
-    fig, axes = plt.subplots(1, len(panels), figsize=(6.4 * len(panels), 0.32 * n + 1.6))
-    used = set()
-    for ax, (phi, X, sub, xlab) in zip(np.atleast_1d(axes), panels):
-        order = _beeswarm(ax, phi, X, FEATURE_GROUP, max_display, rng)
-        used |= {FEATURE_GROUP.get(f, "Flow") for f in order}
-        ax.set_title(sub, fontsize=9.5)
-        ax.set_xlabel(xlab)
-    sm = mpl.cm.ScalarMappable(cmap=SHAP_CMAP, norm=mpl.colors.Normalize(0, 100))
-    cb = fig.colorbar(sm, ax=np.atleast_1d(axes)[-1], shrink=0.5, aspect=25, pad=0.02)
-    cb.set_label("predictor value (percentile)", fontsize=8)
-    cb.outline.set_visible(False)
-    fig.legend(handles=[Patch(color=c, label=g) for g, c in GROUP_COLOR.items() if g in used], loc="outside lower center",
-               ncol=len(used), title="Predictor group (square next to the name)", title_fontsize=7.5)
-    _suptitle(fig, title)
-    plt.show()
-
-
-# ------------------------------------------------------------------ Sections 2.13 and 3.12 (other models)
-FAMILY_COLOR = {"Baseline": "#9c9c9c", "Linear": "#257de0", "Neighbours": "#0b6e4f", "Kernel": "#4b2991",
-                "Trees": "#f47230"}
-
-
-def _zoo_panel(ax, tab, col, scale, xlab, title, ref=None):
-    names = tab.model.tolist()
-    for i, r in enumerate(tab.itertuples()):
-        c = FAMILY_COLOR[r.family]
-        v, t = getattr(r, f"val_{col}") * scale, getattr(r, f"test_{col}") * scale
-        ax.plot([v, t], [i, i], color="#cfcfcf", lw=1.2, zorder=1)
-        ax.scatter(v, i, s=46, facecolor="white", edgecolor=c, lw=1.6, zorder=3)
-        ax.scatter(t, i, s=46, color=c, edgecolor="white", lw=1.2, zorder=3)
-    if ref is not None:
-        ax.axvline(ref * scale, color=TEXT2, lw=0.8, ls="--")
-    ax.set_yticks(range(len(names)), names)
-    ax.set_ylim(len(names) - 0.5, -0.5)
-    ax.set_xlabel(xlab)
-    ax.set_title(title, fontsize=9.5)
-    ax.grid(False, axis="y")
-
-
-def _zoo_legend(fig, families):
-    h = [Patch(color=FAMILY_COLOR[f], label=f) for f in FAMILY_COLOR if f in families]
-    h += [Line2D([], [], marker="o", ls="", ms=7, markerfacecolor="white", markeredgecolor=TEXT2, label="validation"),
-          Line2D([], [], marker="o", ls="", ms=7, color=TEXT2, label="test")]
-    fig.legend(handles=h, loc="outside lower center", ncol=len(h))
-
-
-def model_zoo_regression(tab):
-    """Figure 2.11: pooled nMAE of every regressor, validation (hollow) and test (filled), coloured by family;
-    dashed line = HGB on test."""
-    fig, axes = plt.subplots(1, 2, figsize=(12, 0.36 * len(tab) + 1.4), sharey=True)
-    hgb = tab.set_index("model").loc["HGB"]
-    _zoo_panel(axes[0], tab, "nMAE", 100, "nMAE (% of the site median)", "Figure 2.11a — All days", hgb.test_nMAE)
-    _zoo_panel(axes[1], tab, "nMAE_high", 100, "nMAE (% of u95)", "Figure 2.11b — High-flow days", hgb.test_nMAE_high)
-    _zoo_legend(fig, set(tab.family))
-    _suptitle(fig, "Figure 2.11 — Other regression methods vs the main models (pooled, equal site weights; lower is better)")
-    plt.show()
-
-
-def model_zoo_classification(tab):
-    """Figure 3.9: PR-AUC of every classifier, validation (hollow) and test (filled), Y95 and Y99."""
-    n = tab.model.nunique()
-    fig, axes = plt.subplots(1, 2, figsize=(12, 0.36 * n + 1.4), sharey=True)
-    for j, (ax, k) in enumerate(zip(axes, THRESHOLDS)):
-        t = tab.loc[tab.threshold.eq(f"Y{k}")]
-        _zoo_panel(ax, t, "PR_AUC", 1, "PR-AUC", f"Figure 3.9{'ab'[j]} — Y{k}",
-                   t.set_index("model").loc["HGB classifier"].test_PR_AUC)
-    _zoo_legend(fig, set(tab.family))
-    _suptitle(fig, "Figure 3.9 — Other classifiers vs the main models (higher is better; dashed line = HGB classifier on test)")
-    plt.show()
+    ax.set_xlim(raw.test_PR_AUC.min() - 0.01, raw.test_PR_AUC.max() + 0.04)
+    ax.set_xlabel("Test PR-AUC (circles: Y95, diamonds: Y99; lines: no rebalancing)")
+    ax.set_title("Figure 3.4 — Rebalancing the training set does not improve the ranking (XGBoost, base)")
+    _finish(fig, "3.4")
