@@ -66,6 +66,15 @@ def sites():
     write("tab_sites", r"Gauge & km$^2$ & Median & $u_{95}$ & $u_{99}$ & Rain gauge & Rejected", rows, "lrrrrrr")
 
 
+def missing():
+    t = read("missing_days")
+    cols = [f"{v} ({s})" for v in ("discharge", "station rain", "upstream discharge") for s in ("train", "validation", "test")]
+    rows = [[r.site.split(" – ")[0]] + ["--" if r[c] != r[c] else f"{100 * r[c]:.0f}" for c in cols] for _, r in t.iterrows()]
+    head = (r"& \multicolumn{3}{c}{Discharge} & \multicolumn{3}{c}{Station rain} & \multicolumn{3}{c}{Upstream discharge} \\" "\n"
+            r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}" "\n" r"\% of days missing" + " & Train & Val. & Test" * 3)
+    write("tab_missing", head, rows, "l" + "r" * 9)
+
+
 def regression():
     t = read("reg_test")
     rows, mids = [], []
@@ -160,5 +169,5 @@ def appendix():
 
 
 if __name__ == "__main__":
-    sites(); regression(); classification(); exposure(); durations(); insurer(); appendix()
+    sites(); missing(); regression(); classification(); exposure(); durations(); insurer(); appendix()
     print("tables written to", OUT)

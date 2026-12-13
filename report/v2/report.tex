@@ -38,7 +38,7 @@
 % ======================================================================================================
 \section{Data and forecast setup}
 
-Five gauges of the Seine basin (Figure~\ref{fig:sites}): the regulated Seine at Paris and four tributaries in Seine-et-Marne, from 43\,800 to 252\,km\textsuperscript{2}. Discharge (Hub'Eau, daily mean) is kept only when \emph{validated and good}. This filter is not neutral: at three tributaries, about half to two thirds of the days \emph{reported} above $u_{99}$ are rejected, so the worst floods are under-represented in both training and evaluation. The test period has its own gaps: no valid value at Paris in 2020, only 28\,\% of valid days at the Grand Morin, whose rain gauge stops in 2015 (the Yerres one in 2021), and upstream discharge on 65–76\,\% of the test days at Paris and on the Loing. Splits are chronological: training 1995–2014, validation 2015–2019 (all choices), test 2020–2024 (scored once). The forecast is issued at 00:00 on day $t$: the latest flow is $Q(t-1)$ and, since a Météo-France rain day ends at 06:00 the next morning, the latest rain is dated $t-2$ (checked by a leakage test).
+Five gauges of the Seine basin (Figure~\ref{fig:sites}): the regulated Seine at Paris and four tributaries in Seine-et-Marne, from 43\,800 to 252\,km\textsuperscript{2}. Discharge (Hub'Eau, daily mean) is kept only when \emph{validated and good}. This filter is not neutral: at three tributaries, about half to two thirds of the days \emph{reported} above $u_{99}$ are rejected, so the worst floods are under-represented in both training and evaluation. Gaps also concentrate in the test period (Table~\ref{tab:miss}): no valid discharge at Paris in 2020, most of the Grand Morin record, and two rain gauges that stop (Grand Morin in 2015, Yerres in 2021). Discharge targets are never interpolated; kriged rain is available on virtually every day. Splits are chronological: training 1995–2014, validation 2015–2019 (all choices), test 2020–2024 (scored once). The forecast is issued at 00:00 on day $t$: the latest flow is $Q(t-1)$ and, since a Météo-France rain day ends at 06:00 the next morning, the latest rain is dated $t-2$ (checked by a leakage test).
 
 \textbf{Two predictor sets.} The \emph{base} set is the subject's: $Q(t-1)$, $Q(t-2)$, $Q(t-7)$, the 7-day mean, the last change, the month, and the station rain at $t-2$ and over $t-8\ldots t-2$. The \emph{enriched} set adds our two extensions: \textbf{kriged rain} at each gauge (ordinary kriging of the 69 departmental rain gauges, which beats nearest-gauge and inverse-distance interpolation in cross-validation) and \textbf{upstream discharge} (Hub'Eau gauges upstream on the same river, same quality rule). Flows enter as $\log(1+Q/\text{median})$ and every model predicts the change from $t-1$, so trees are not capped by the training maximum.
 
@@ -48,8 +48,12 @@ Five gauges of the Seine basin (Figure~\ref{fig:sites}): the regulated Seine at 
 \end{minipage}\hfill
 \begin{minipage}[c]{0.51\textwidth}\centering
 \resizebox{\textwidth}{!}{\tab{tab_sites}}
+
+\vspace{5mm}
+\captionof{table}{Share of calendar days without a usable value, in \% (discharge: absent or rejected by the quality rule; --: no upstream gauge).}\label{tab:miss}
+\resizebox{\textwidth}{!}{\tab{tab_missing}}
 \end{minipage}
-\caption{The five river gauges, their local rain gauge (triangle) and the 65 other rain gauges used for kriging. Table: training median and thresholds (m\textsuperscript{3}/s), distance to the rain gauge, and share of the days reported above $u_{99}$ that the quality rule rejects (1995–2024).}\label{fig:sites}
+\caption{The five river gauges, their local rain gauge (triangle) and the 65 other rain gauges used for kriging. Top right: training median and thresholds (m\textsuperscript{3}/s), distance to the rain gauge, and share of the days reported above $u_{99}$ that the quality rule rejects (1995–2024).}\label{fig:sites}
 \end{figure}
 
 % ======================================================================================================

@@ -135,6 +135,19 @@ def coverage_table(panel):
     return cov.sort_values(["split", "code_site"], key=lambda s: s.map(site_rank) if s.name == "code_site" else s)
 
 
+def missing_table(panel, up_idx):
+    """Table 2.2b: share of calendar days without a usable value, per site, variable and period (NaN: no upstream gauge)."""
+    p = panel[["code_site", "date", "split", "q_m3s", "rr_mm", "rr_krig"]].merge(
+        up_idx[["code_site", "date", "up"]], on=["code_site", "date"], how="left", validate="one_to_one")
+    names = {"q_m3s": "discharge", "rr_mm": "station rain", "rr_krig": "kriged rain", "up": "upstream discharge"}
+    m = p[list(names)].isna().groupby([p.code_site, p.split]).mean().rename(columns=names).unstack("split")
+    m = m.reindex(index=SITE_ORDER, columns=pd.MultiIndex.from_product([names.values(), SPLITS]))
+    no_gauge = ~m.index.isin(up_idx.dropna(subset=["up"]).code_site.unique())
+    m.loc[no_gauge, "upstream discharge"] = np.nan
+    m.columns = [f"{v} ({s})" for v, s in m.columns]
+    return m.reset_index().assign(site=lambda d: d.code_site.map(SITE_SHORT))[["code_site", "site", *m.columns]]
+
+
 def split_frames(panel, persistence=True):
     """Evaluable train / validation / test rows (copies), with the persistence forecast Q(t−1)."""
     frames = [panel.loc[panel.evaluable & panel.split.eq(sp)].copy() for sp in SPLITS]
