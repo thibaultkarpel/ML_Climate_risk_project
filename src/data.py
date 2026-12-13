@@ -36,7 +36,7 @@ def load_inputs():
 def load_weather():
     """Full Météo-France daily file for Seine-et-Marne (downloaded once, checked against manifest.json).
     Returns the 1995–2024 rows with the validated rain `rr`, the per-gauge summary and gauge points (EPSG:2154)."""
-    manifest = json.loads((DATA / "manifest.json").read_text())
+    manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
     url, sha = manifest["sources"]["weather_77.csv.gz"], manifest["sha256"]["weather_77.csv.gz"]
     path = RAW_DIR / "weather_77.csv.gz"
     if not path.exists():

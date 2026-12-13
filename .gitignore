@@ -1,12 +1,13 @@
 # Python
 .venv/
+.packages/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Data: supplied by the course or downloaded by the code, never versioned
-data-raw/
-data-processed/
+# Data: versioned so that the notebook can be re-run, except the 19 arrondissements that are not used
+data-raw/data_partie3_paris 2/par_arrondissement/*
+!data-raw/data_partie3_paris 2/par_arrondissement/13/
 
 # Course material and local binaries
 2203539bb07f6835605073898e0e277e.pdf

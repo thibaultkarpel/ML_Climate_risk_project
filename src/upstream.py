@@ -6,6 +6,7 @@ upstream index is U(t) = Σ Q_i(t) / Σ median_i over its upstream gauges (train
 of them is missing. The predictors use U(t−1) and U(t−2), known at 00:00 on t like the local flow of t−1. The Yerres at
 Courtomer has no usable gauge upstream, so its upstream predictors are always missing (the models handle missing values).
 """
+import gzip
 import json
 import time
 import urllib.parse
@@ -57,12 +58,12 @@ def load_upstream():
     folder = RAW_DIR / "upstream"
     folder.mkdir(parents=True, exist_ok=True)
     for code in UPSTREAM_INFO:
-        path = folder / f"{code}.json"
+        path = folder / f"{code}.json.gz"
         if not path.exists():
             q = dict(code_entite=code, grandeur_hydro_elab="QmnJ", date_debut_obs_elab="1995-01-01",
                      date_fin_obs_elab="2024-12-31", size=20000)
-            path.write_text(json.dumps(_pages(HUBEAU + urllib.parse.urlencode(q))), encoding="utf-8")
-        rows = [r for r in json.loads(path.read_text(encoding="utf-8")) if r["code_station"] is None]
+            path.write_bytes(gzip.compress(json.dumps(_pages(HUBEAU + urllib.parse.urlencode(q))).encode()))
+        rows = [r for r in json.loads(gzip.decompress(path.read_bytes())) if r["code_station"] is None]
         df = pd.DataFrame(rows)
         ok = df.code_statut.eq(16) & df.code_qualification.eq(20) & df.resultat_obs_elab.ge(0)
         out.append(pd.DataFrame({"code": code, "date": pd.to_datetime(df.date_obs_elab),

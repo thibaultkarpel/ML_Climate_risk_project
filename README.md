@@ -16,35 +16,34 @@ it combine with mapped exposure?
 | `results/` | written by the notebook: `tables/` (CSV), `figures/` (PDF, PNG; `*_report.pdf` without titles, for the report), `models/` and `cache/` (not versioned) |
 | `report/v2/` | the report: `build_tables.py` turns `results/tables` into LaTeX tables; figures are read from `results/figures` |
 | `flood_utils.py` | supplied by the course (used for two cross-checks) |
-| `data-processed/`, `data-raw/` | data, **not versioned** (see below) |
+| `data-processed/`, `data-raw/` | data (see below) |
 
-## Setup (Python 3.12, Mac or Windows)
+## Run the notebook
 
-```bash
-python3.12 -m venv .venv                      # Windows: py -3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt     # Windows: .venv\Scripts\pip install -r requirements.txt
-.venv/bin/python -m ipykernel install --user --name climate-risk --display-name "climate-risk (.venv 3.12)"
-```
+1. Clone or download the repository (about 30 MB of data included).
+2. Open `analysis.ipynb` (VS Code or Jupyter) with any **Python 3.12 or later** kernel and click **Run All**.
 
-On Mac, XGBoost also needs the OpenMP runtime: `brew install libomp`.
+The first cell checks the packages. If the kernel does not have the versions of `requirements.txt`, it installs them in
+`.packages/`, inside the project, without touching your own environment (a few minutes and an internet connection, once).
+The analysis then takes about 10 minutes; the saved outputs can also be read without running anything.
 
-Then open `analysis.ipynb`, select the kernel *climate-risk (.venv 3.12)* and run all cells: about 10 minutes the first
-time. The slow steps (model selection, fits, bootstraps) are cached in `results/cache/`, so later runs take about a
-minute. The cache key covers the cached function and its arguments, not the functions it calls: after changing code in
-`src/`, start Jupyter with `REFIT=1` (or delete `results/cache/`) to recompute everything.
+Slow steps are cached in `results/cache/`, so later runs take about a minute. The cache key covers the cached function
+and its arguments, not the functions it calls: after changing code in `src/`, start Jupyter with `REFIT=1` (or delete
+`results/cache/`) to recompute everything.
 
 ## Data
 
-Not in the repository. Place them as follows:
+Everything the notebook reads is in the repository.
 
-- `data-processed/`: the processed tables supplied with the subject.
-- `data-raw/weather_77.csv.gz`: Météo-France daily file for Seine-et-Marne (URL and checksum in `data-processed/manifest.json`; downloaded by `src/data.py` if missing).
-- `data-raw/upstream/`: Hub'Eau discharge of the upstream gauges (downloaded by `src/upstream.py` if missing).
-- `data-raw/data_partie3_paris 2/` and `data-raw/verification_crue_1910 (1)/`: Part 3 data supplied by the course.
+- `data-processed/`: the processed tables supplied with the subject (Hub'Eau, Météo-France, IGN; sources in `manifest.json`).
+- `data-raw/weather_77.csv.gz`: Météo-France daily file for Seine-et-Marne.
+- `data-raw/upstream/`: Hub'Eau discharge of the upstream gauges.
+- `data-raw/data_partie3_paris 2/`: Part 3 data supplied by the course, 13th arrondissement only. Producers and licences: `SOURCES.md` in that folder.
+- `data-raw/verification_crue_1910 (1)/`: the 1910 flood, supplied by the course.
 
 ## Report
 
 ```bash
-.venv/bin/python report/v2/build_tables.py      # tables from results/tables
+python report/v2/build_tables.py                # tables from results/tables
 cd report/v2 && tectonic report.tex             # https://tectonic-typesetting.github.io
 ```

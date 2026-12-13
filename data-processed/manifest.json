@@ -1,0 +1,44 @@
+{
+  "prepared_at": "2026-11-16T12:29:03.816149+00:00",
+  "period": [
+    "1995-01-01",
+    "2024-12-31"
+  ],
+  "counts": {
+    "discharge_daily.csv": 54790,
+    "rainfall_daily.csv": 39243,
+    "catnat_77.csv": 2735,
+    "exposure_meaux.csv": 18
+  },
+  "gaspar_member": "catnat_gaspar_2026-11-02.csv",
+  "sources": {
+    "gaspar.zip": "https://files.georisques.fr/GASPAR/gaspar.zip",
+    "weather_77.csv.gz": "https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/QUOT/Q_77_previous-1950-2024_RR-T-Vent.csv.gz",
+    "weather_fields.csv": "https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/QUOT/Q_descriptif_champs_RR-T-Vent.csv",
+    "communes_77.geojson": "https://geo.api.gouv.fr/departements/77/communes?format=geojson&geometry=contour",
+    "tri_77.zip": "https://files.georisques.fr/di_2020/tri_2020_sig_di_77.zip"
+  },
+  "site_codes": [
+    "F7000001",
+    "F4390001",
+    "F6550001",
+    "F4740001",
+    "F4380002"
+  ],
+  "quality_rule": "Hydro: site-level, statut=16, qualification=20, nonnegative; rain: QRR=1, nonnegative",
+  "sha256": {
+    "F4380002.json": "bd664bfc19ccb1d56ce56e5ef35a167c94f14cd85d74e56fe4ce01967fa7c88c",
+    "F4390001.json": "7242142046f650021cce433bda0bd99d6f8f9903f7c4e7b3bf259f39ed7b9fbd",
+    "F4740001.json": "88517ef297f2c68949844239bdcb0ccd535f2e1290b67d8fead8cce165981f53",
+    "F6550001.json": "7ac7341e780d4e45515649f2efaeacf5f312a4c667858702c9332bb433b40756",
+    "F7000001.json": "51dea47d14eb66716daec92886dd8fec10c3ff81aaa9edf309f62395623ac618",
+    "communes_77.geojson": "89eec1f636d8aaa06749af018b549fe329d0bd91bb63c8d1c76acbd7f97ffd7f",
+    "download_log.json": "de155d8db796f4e9921ccbf312afbdaafa2a2eff73c1cfcf6541fe09304c4bce",
+    "gaspar.zip": "52d14f1f09b516501338d6785759a4d81843960172a5d6630480dcac59edf0f2",
+    "sites.json": "9fbf61b7caa73eed9b5537f9cc7c1b9b896142f0b785e7348d9f75cd49f6148b",
+    "tri_77.zip": "6cf84401cdbf7b2c87015e84d42ab21e287c14327b69665b3baeef8bf44427b6",
+    "tri_download_metadata.json": "fdb41349e459be494a37a49fe58d72828ad3572b1c4b03bd410ade0a0b8435bc",
+    "weather_77.csv.gz": "a83b9c13f7086b29f9316767de8d50695f0b25bb53857990f24da70ab9ee7731",
+    "weather_fields.csv": "3bd93b1ce297b31a257e907460cc1a2ec2940e63fbecbec6b2e2857678e3f2af"
+  }
+}

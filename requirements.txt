@@ -1,5 +1,4 @@
-# Python 3.12. Install: python -m venv .venv, then .venv/bin/pip (Mac) or .venv\Scripts\pip (Windows) install -r requirements.txt
-# Mac only: XGBoost needs the OpenMP runtime (brew install libomp).
+# Python 3.12 or later. Installed automatically by the first cell of analysis.ipynb (src/environment.py).
 numpy==2.5.5
 pandas==3.1.2
 scipy==1.18.1

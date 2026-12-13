@@ -1,0 +1,6 @@
+code_site,name,latitude,longitude,catchment_km2,source_commune_codes,influence_code,influence_comment
+F7000001,La Seine à Paris,48.84468962,2.365510635,43800,75056,3,"Influencé par les lacs réservoirs sur l'Yonne (Pannecière depuis 1949), la Seine (lac Seine depuis 1966 ), la Marne (lac du Der depuis 1974), l'Aube (lac Aube depuis 1990). Les chroniques de débits avant 1990 ont été désactivées du site afin que les statistiques et les fiches de synthèse correspondent au fonctionnement hydraulique actuel de la Seine à Paris."
+F4390001,Le Loing à Épisy,48.336700511,2.78724959,3900,77170,1,
+F6550001,Le Grand Morin à Pommeuse,48.817646356,3.013999995,770,77371,1,
+F4740001,L'Yerres à Courtomer,48.648306107,2.901144067,429,77138,2,
+F4380002,Le Lunain à Épisy,48.329011708,2.774665338,252,77170,0,"Site influencé par les prélèvements d'Eau de Paris sur l'amont du bassin. Influence variable, probablement faible à modérée sur les crues."

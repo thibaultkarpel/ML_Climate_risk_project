@@ -1,0 +1,29 @@
+﻿champ,type_source,description,n_renseigne,n_batiments
+cleabs,xsd:string,Identifiant de l'objet bâtiment BD TOPO ; plusieurs objets peuvent composer un même ensemble immobilier.,118614,118614
+nature,xsd:string,Nature du bâtiment renseignée par l'IGN ; ne détermine pas sa propriété publique ou privée.,118614,118614
+usage_1,xsd:string,Usage premier du bâtiment ; champ d'origine non modifié.,118614,118614
+usage_2,xsd:string,Usage secondaire du bâtiment ; permet de repérer des usages mixtes.,60399,118614
+construction_legere,xsd:boolean,Indicateur source de construction légère ; pas un indicateur de dommages.,118614,118614
+etat_de_l_objet,xsd:string,État dans la source ; seuls les objets En service sont retenus dans les couches préparées.,118614,118614
+date_creation,xsd:date-time,Date de création de l'objet dans la base ; ne pas assimiler à l'année de construction.,118614,118614
+date_modification,xsd:date-time,Date de modification de l'objet dans la base ; pas nécessairement celle de travaux.,106538,118614
+date_d_apparition,xsd:date,Date d'apparition renseignée dans la source ; champ conservé avec ses valeurs manquantes.,71954,118614
+date_de_confirmation,xsd:date,Date de confirmation renseignée dans la source.,4886,118614
+sources,xsd:string,Sources renseignées par l'IGN pour l'objet.,836,118614
+identifiants_sources,xsd:string,Identifiants dans les sources d'origine.,527,118614
+methode_d_acquisition_planimetrique,xsd:string,Méthode d'acquisition des contours en plan.,118614,118614
+methode_d_acquisition_altimetrique,xsd:string,Méthode d'acquisition des altitudes.,118614,118614
+precision_planimetrique,xsd:number,"Précision planimétrique source, en mètres ; ce n'est pas le nombre de décimales des coordonnées.",118614,118614
+precision_altimetrique,xsd:number,"Précision altimétrique source, en mètres ; à consulter avant toute comparaison de niveaux.",118614,118614
+nombre_de_logements,xsd:int,Nombre de logements renseigné pour l'objet ; null n'est pas zéro.,82513,118614
+nombre_d_etages,xsd:int,Nombre d'étages renseigné par l'IGN ; ne localise pas l'étage d'un commerce donné.,82513,118614
+materiaux_des_murs,xsd:string,"Matériaux des murs, selon la source ; valeurs manquantes conservées.",68217,118614
+materiaux_de_la_toiture,xsd:string,"Matériaux de la toiture, selon la source ; valeurs manquantes conservées.",68220,118614
+hauteur,xsd:number,"Hauteur du bâtiment en mètres, selon la définition IGN ; pas une altitude NGF et pas une hauteur de plancher.",109831,118614
+altitude_minimale_sol,xsd:number,"Altitude minimale au pied du bâtiment, en mètres selon le référentiel vertical source ; pas la cote du plancher.",118031,118614
+altitude_minimale_toit,xsd:number,Altitude minimale du toit selon la définition du produit IGN ; ce n'est pas une altitude du sol.,102173,118614
+altitude_maximale_toit,xsd:number,Altitude maximale du toit selon la définition du produit IGN.,17340,118614
+altitude_maximale_sol,xsd:number,Altitude maximale au pied du bâtiment ; ne pas assimiler à un seuil d'entrée.,16854,118614
+origine_du_batiment,xsd:string,"Origine du bâtiment renseignée par l'IGN (cadastre, imagerie, etc.).",118614,118614
+appariement_fichiers_fonciers,xsd:string,Information source sur l'appariement aux fichiers fonciers.,82511,118614
+identifiants_rnb,xsd:string,Identifiant(s) du Référentiel national des bâtiments lorsqu'ils sont renseignés.,115811,118614

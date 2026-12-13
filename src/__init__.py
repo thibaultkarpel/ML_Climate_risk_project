@@ -1,6 +1,7 @@
 """Flood hazard in the Seine basin: code behind analysis.ipynb.
 
 Modules, in the order the notebook uses them:
+    environment  first cell: installs the pinned packages if the kernel lacks them
     config    paths, constants, colours, predictor sets, model grids
     style     matplotlib theme and table display
     data      loading, inventory and discharge-quality audit (Section 0)
