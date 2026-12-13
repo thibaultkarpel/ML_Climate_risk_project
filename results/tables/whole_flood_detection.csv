@@ -1,0 +1,15 @@
+threshold,features,model,episodes,detected_whole_flood
+Y95,–,Persistence,64,39
+Y95,Base,Logistic (elastic net),64,44
+Y95,Base,Random forest,64,42
+Y95,Base,XGBoost,64,43
+Y95,Enriched,Logistic (elastic net),64,42
+Y95,Enriched,Random forest,64,42
+Y95,Enriched,XGBoost,64,45
+Y99,–,Persistence,13,8
+Y99,Base,Logistic (elastic net),13,7
+Y99,Base,Random forest,13,7
+Y99,Base,XGBoost,13,5
+Y99,Enriched,Logistic (elastic net),13,8
+Y99,Enriched,Random forest,13,7
+Y99,Enriched,XGBoost,13,6

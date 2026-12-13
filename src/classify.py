@@ -157,6 +157,62 @@ def detection_by_duration(eps):
     return t.reset_index()
 
 
+def _clusters(runs, min_gap=DECLUSTER_DAYS):
+    """Merge one site's chronological runs less than `min_gap` days apart into whole floods [(onset, last end)]."""
+    out = []
+    for (on, end), first in zip(runs, decluster_flags(runs, min_gap)):
+        out.append((on, end)) if first else out.__setitem__(-1, (out[-1][0], end))
+    return out
+
+
+def episode_context(panel, eps):
+    """Are short episodes isolated spikes? For each test episode (scored on its first run) by duration of that run: next to a
+    day without a valid value, next to a day reported above the threshold but rejected, or followed by another exceedance < 7 days."""
+    p = panel.set_index(["code_site", "date"])
+    e = eps[eps.model.eq("Persistence")].copy()
+    day, flags = pd.Timedelta(days=1), []
+    for r in e.itertuples():
+        g, k = p.loc[r.code_site], r.threshold[1:]
+        near = g.reindex([r.onset - day, r.end + day])
+        later = g.loc[r.end + day:r.end + (DECLUSTER_DAYS - 1) * day, f"y{k}"].eq(1).any()
+        flags.append((near.q_m3s.isna().any(), (near.q_m3s.isna() & (near.q_reported_m3s > near[f"u{k}"])).any(), later))
+    e[["beside_invalid_day", "beside_rejected_exceedance", "exceeded_again_within_7_days"]] = flags
+    e["isolated"] = ~e.beside_invalid_day & ~e.exceeded_again_within_7_days
+    e["length"] = pd.cut(e.duration, [0, 1, 2, 10**4], labels=["1 day", "2 days", "≥ 3 days"])
+    cols = ["beside_invalid_day", "beside_rejected_exceedance", "exceeded_again_within_7_days", "isolated"]
+    return e.groupby(["threshold", "length"], observed=True).agg(episodes=("duration", "size"), **{c: (c, "sum") for c in cols}).reset_index()
+
+
+def rejected_floods(panel):
+    """Test floods reported above the threshold but rejected, merged with the same 7-day rule as the episodes;
+    `unlabelled`: no valid exceedance less than 7 days away, i.e. floods absent from the evaluation."""
+    p, gap, rows = panel.loc[panel.split.eq("test")], pd.Timedelta(days=DECLUSTER_DAYS), []
+    for k in THRESHOLDS:
+        runs_n = floods = alone = 0
+        for _, g in p.groupby("code_site"):
+            g = g.set_index("date")
+            rej = runs_of(g.q_m3s.isna() & (g.q_reported_m3s > g[f"u{k}"]))
+            lab, cl = runs_of(g[f"y{k}"].eq(1)), _clusters(rej)
+            runs_n, floods = runs_n + len(rej), floods + len(cl)
+            alone += sum(not any(a - d < gap and c - b < gap for c, d in lab) for a, b in cl)
+        rows.append(dict(threshold=f"Y{k}", rejected_runs=runs_n, rejected_floods=floods, unlabelled=alone))
+    return pd.DataFrame(rows)
+
+
+def whole_flood_detection(panel, te, rs, early=EARLY_DAYS):
+    """Sensitivity: an alarm counts until the end of the last merged run, not only of the first one."""
+    rows = []
+    for k in THRESHOLDS:
+        for fs, n, r in _rows(rs):
+            hit = tot = 0
+            for _, g in alarm_calendar(panel, te, r.alarms[(k, n, "test")]).groupby("code_site"):
+                g = g.set_index("date").sort_index()
+                for a, b in _clusters(runs_of(g[f"y{k}"].eq(1))):
+                    tot, hit = tot + 1, hit + int(g.alarm.loc[a - pd.Timedelta(days=early):b].gt(0).any())
+            rows.append(dict(threshold=f"Y{k}", features=fs, model=n, episodes=tot, detected_whole_flood=hit))
+    return pd.DataFrame(rows)
+
+
 def with_cutoff(r, va, beta):
     """Copy of a classifier result whose learned-model alarms use the cut-off maximising validation F_beta."""
     out = SimpleNamespace(**vars(r)); out.alarms, out.cutoffs = dict(r.alarms), {}

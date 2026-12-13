@@ -1,0 +1,7 @@
+threshold,length,episodes,beside_invalid_day,beside_rejected_exceedance,exceeded_again_within_7_days,isolated
+Y95,1 day,25,13,13,10,9
+Y95,2 days,13,6,6,8,5
+Y95,≥ 3 days,26,0,0,7,19
+Y99,1 day,5,3,3,2,1
+Y99,2 days,3,1,1,1,2
+Y99,≥ 3 days,5,0,0,0,5

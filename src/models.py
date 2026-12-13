@@ -215,3 +215,21 @@ def test_tables(te, preds):
     per_site = pd.concat(per_site).reset_index()
     per_site["site"] = per_site.code_site.map(SITE_SHORT)
     return per_site, pd.DataFrame(pooled_rows)
+
+
+def skill_by_availability(te, preds):
+    """Skill over persistence at each site, on the test days with and without (a) station rain, (b) upstream discharge."""
+    err = {(fs, n): (te.q_m3s - p_).abs() for fs, pr in preds.items() for n, p_ in pr.items() if n != "Persistence"}
+    pers, high, rows = (te.q_m3s - te.q_lag1).abs(), te.q_m3s > te.u95, []
+    has = {"station rain": te.lrain_lag2.notna() & te.lrain_sum7.notna(), "upstream discharge": te.lup_change1.notna()}
+    for name, ok in has.items():
+        for s in SITE_ORDER:
+            for lab, m in (("available", ok), ("missing", ~ok)):
+                m = m & te.code_site.eq(s)
+                if not m.any():
+                    continue
+                h = m & high
+                rows += [dict(input=name, site=SITE_SHORT[s], status=lab, days=int(m.sum()), high_days=int(h.sum()), features=fs, model=n,
+                              skill=1 - e[m].mean() / pers[m].mean(), skill_high=1 - e[h].mean() / pers[h].mean() if h.any() else np.nan)
+                         for (fs, n), e in err.items()]
+    return pd.DataFrame(rows)
