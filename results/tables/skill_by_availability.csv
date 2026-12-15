@@ -1,97 +1,91 @@
 input,site,status,days,high_days,features,model,skill,skill_high
-station rain,Seine – Paris,available,1454,64,Base,Elastic net,0.05985367666626917,0.03494464825128252
-station rain,Seine – Paris,available,1454,64,Base,Random forest,0.17928712980549455,0.36987428564450875
+station rain,Seine – Paris,available,1454,64,Base,Elastic net,0.05988236152426407,0.03521589488115828
+station rain,Seine – Paris,available,1454,64,Base,Random forest,0.17928712980549444,0.36987428564450875
 station rain,Seine – Paris,available,1454,64,Base,XGBoost,0.17751113173313526,0.3341901288972855
-station rain,Seine – Paris,available,1454,64,Enriched,Elastic net,0.07222697085454777,-0.008121454722054944
-station rain,Seine – Paris,available,1454,64,Enriched,Random forest,0.10888552464428791,0.21594421102978056
-station rain,Seine – Paris,available,1454,64,Enriched,XGBoost,0.11661714826217318,0.16953850630012746
-station rain,Loing – Épisy,available,1689,79,Base,Elastic net,0.18378355281990066,0.16128699245090938
+station rain,Seine – Paris,available,1454,64,Enriched,Elastic net,0.08153029810291357,0.057704332204668085
+station rain,Seine – Paris,available,1454,64,Enriched,Random forest,0.13189890689578498,0.25882866127407633
+station rain,Seine – Paris,available,1454,64,Enriched,XGBoost,0.1431229126239808,0.19610296230581525
+station rain,Loing – Épisy,available,1689,79,Base,Elastic net,0.18371578893512697,0.1613736370008072
 station rain,Loing – Épisy,available,1689,79,Base,Random forest,0.33067938369023286,0.4633668513167387
 station rain,Loing – Épisy,available,1689,79,Base,XGBoost,0.3189538524885741,0.4185409424810961
-station rain,Loing – Épisy,available,1689,79,Enriched,Elastic net,0.3640155137744072,0.4333728913440561
-station rain,Loing – Épisy,available,1689,79,Enriched,Random forest,0.4737899320727469,0.6590114483894033
-station rain,Loing – Épisy,available,1689,79,Enriched,XGBoost,0.4685899007614609,0.5680716983075922
-station rain,Loing – Épisy,missing,1,0,Base,Elastic net,0.8804443080304459,
+station rain,Loing – Épisy,available,1689,79,Enriched,Elastic net,0.3634052635202598,0.43362590518474364
+station rain,Loing – Épisy,available,1689,79,Enriched,Random forest,0.47476714417601873,0.6623274267069297
+station rain,Loing – Épisy,available,1689,79,Enriched,XGBoost,0.4716764631192145,0.5948224411334917
+station rain,Loing – Épisy,missing,1,0,Base,Elastic net,0.8799916928624015,
 station rain,Loing – Épisy,missing,1,0,Base,Random forest,0.06178399946035573,
 station rain,Loing – Épisy,missing,1,0,Base,XGBoost,0.1276631225459678,
-station rain,Loing – Épisy,missing,1,0,Enriched,Elastic net,0.7994394639284381,
-station rain,Loing – Épisy,missing,1,0,Enriched,Random forest,0.3067951670951382,
-station rain,Loing – Épisy,missing,1,0,Enriched,XGBoost,0.41293334116666636,
-station rain,Grand Morin – Pommeuse,missing,309,12,Base,Elastic net,0.040107529107440865,0.06363600460970176
+station rain,Loing – Épisy,missing,1,0,Enriched,Elastic net,0.7993088909928674,
+station rain,Loing – Épisy,missing,1,0,Enriched,Random forest,0.42127514220676376,
+station rain,Loing – Épisy,missing,1,0,Enriched,XGBoost,0.3248775576637283,
+station rain,Grand Morin – Pommeuse,missing,309,12,Base,Elastic net,0.04555318309939438,0.06286907984238599
 station rain,Grand Morin – Pommeuse,missing,309,12,Base,Random forest,-0.0720370867185618,0.06603216478056917
 station rain,Grand Morin – Pommeuse,missing,309,12,Base,XGBoost,0.06736408849600162,0.11679998117472756
-station rain,Grand Morin – Pommeuse,missing,309,12,Enriched,Elastic net,0.09718982455271008,0.08404184157535521
-station rain,Grand Morin – Pommeuse,missing,309,12,Enriched,Random forest,0.18968126643015015,0.18228001977521036
-station rain,Grand Morin – Pommeuse,missing,309,12,Enriched,XGBoost,0.18698664281696098,0.21524215635344823
-station rain,Yerres – Courtomer,available,313,11,Base,Elastic net,0.17150075002768805,0.05016240252661297
+station rain,Grand Morin – Pommeuse,missing,309,12,Enriched,Elastic net,0.09731137030287218,0.0840103949546579
+station rain,Grand Morin – Pommeuse,missing,309,12,Enriched,Random forest,0.18531941782382289,0.18740925397450225
+station rain,Grand Morin – Pommeuse,missing,309,12,Enriched,XGBoost,0.20383046022556028,0.23829510238878604
+station rain,Yerres – Courtomer,available,313,11,Base,Elastic net,0.17147558114655193,0.050223869855023695
 station rain,Yerres – Courtomer,available,313,11,Base,Random forest,0.1818469003380324,-0.04695947150661328
 station rain,Yerres – Courtomer,available,313,11,Base,XGBoost,0.2000770315294238,-0.04387075325762524
-station rain,Yerres – Courtomer,available,313,11,Enriched,Elastic net,0.12367929664004973,-0.011630351708427522
-station rain,Yerres – Courtomer,available,313,11,Enriched,Random forest,0.1750339283292318,-0.06020521186804828
-station rain,Yerres – Courtomer,available,313,11,Enriched,XGBoost,0.18234550652957193,-0.080534520880708
-station rain,Yerres – Courtomer,missing,704,23,Base,Elastic net,0.11160497634665223,0.10540928869530264
+station rain,Yerres – Courtomer,available,313,11,Enriched,Elastic net,0.12390661965790228,-0.011745401781931841
+station rain,Yerres – Courtomer,available,313,11,Enriched,Random forest,0.18418531941421812,-0.04442312507201951
+station rain,Yerres – Courtomer,available,313,11,Enriched,XGBoost,0.170511451013186,-0.08385667674718955
+station rain,Yerres – Courtomer,missing,704,23,Base,Elastic net,0.1139657300683552,0.10566053492957939
 station rain,Yerres – Courtomer,missing,704,23,Base,Random forest,0.13270645418108495,0.12066208688694402
 station rain,Yerres – Courtomer,missing,704,23,Base,XGBoost,0.1410533066512124,0.10016180096760285
-station rain,Yerres – Courtomer,missing,704,23,Enriched,Elastic net,0.10259175635371542,0.09026913086219535
-station rain,Yerres – Courtomer,missing,704,23,Enriched,Random forest,0.1522557462242834,0.13979789763188977
-station rain,Yerres – Courtomer,missing,704,23,Enriched,XGBoost,0.130603525449959,0.10811775424005265
-station rain,Lunain – Épisy,available,1605,54,Base,Elastic net,0.01993438541737913,0.11406666308140667
+station rain,Yerres – Courtomer,missing,704,23,Enriched,Elastic net,0.1028248445144333,0.09033769467045749
+station rain,Yerres – Courtomer,missing,704,23,Enriched,Random forest,0.14809561780909142,0.13727207594578927
+station rain,Yerres – Courtomer,missing,704,23,Enriched,XGBoost,0.11713431982322842,0.10431098951071516
+station rain,Lunain – Épisy,available,1605,54,Base,Elastic net,0.01988347331207241,0.11410298715654621
 station rain,Lunain – Épisy,available,1605,54,Base,Random forest,0.12398143092165126,0.2233631803888244
 station rain,Lunain – Épisy,available,1605,54,Base,XGBoost,0.13413889313842353,0.2502691206472014
-station rain,Lunain – Épisy,available,1605,54,Enriched,Elastic net,0.12073771662039756,0.2742954556806735
-station rain,Lunain – Épisy,available,1605,54,Enriched,Random forest,0.22200448346892365,0.31822035894243117
-station rain,Lunain – Épisy,available,1605,54,Enriched,XGBoost,0.2240224636897461,0.3052697948665569
-station rain,Lunain – Épisy,missing,1,0,Base,Elastic net,0.8480529082834647,
+station rain,Lunain – Épisy,available,1605,54,Enriched,Elastic net,0.12074280349376332,0.2736962349903952
+station rain,Lunain – Épisy,available,1605,54,Enriched,Random forest,0.2261907198014117,0.3317763695276704
+station rain,Lunain – Épisy,available,1605,54,Enriched,XGBoost,0.22906480387920014,0.3467259595304548
+station rain,Lunain – Épisy,missing,1,0,Base,Elastic net,0.8478545172412894,
 station rain,Lunain – Épisy,missing,1,0,Base,Random forest,0.533868249016243,
 station rain,Lunain – Épisy,missing,1,0,Base,XGBoost,0.6387408250314788,
-station rain,Lunain – Épisy,missing,1,0,Enriched,Elastic net,0.8245121088422607,
-station rain,Lunain – Épisy,missing,1,0,Enriched,Random forest,-0.059337478487430095,
-station rain,Lunain – Épisy,missing,1,0,Enriched,XGBoost,0.24985722000555555,
-upstream discharge,Seine – Paris,available,944,34,Base,Elastic net,-0.010567549089517625,-0.02325029891605568
-upstream discharge,Seine – Paris,available,944,34,Base,Random forest,0.16329397763150377,0.4286999753427124
-upstream discharge,Seine – Paris,available,944,34,Base,XGBoost,0.1550844532304051,0.3486581233511249
-upstream discharge,Seine – Paris,available,944,34,Enriched,Elastic net,0.03088914483698202,0.0116632215887017
-upstream discharge,Seine – Paris,available,944,34,Enriched,Random forest,0.19368142796610965,0.4626544387318111
-upstream discharge,Seine – Paris,available,944,34,Enriched,XGBoost,0.15609083159148873,0.315436914138423
-upstream discharge,Seine – Paris,missing,510,30,Base,Elastic net,0.14640376268729915,0.08118494909543716
-upstream discharge,Seine – Paris,missing,510,30,Base,Random forest,0.1989432587857911,0.3231328120043969
-upstream discharge,Seine – Paris,missing,510,30,Base,XGBoost,0.20507428379056436,0.322694209599801
-upstream discharge,Seine – Paris,missing,510,30,Enriched,Elastic net,0.12303256759536685,-0.02384188113782204
-upstream discharge,Seine – Paris,missing,510,30,Enriched,Random forest,0.004668470084832732,0.01991421692275719
-upstream discharge,Seine – Paris,missing,510,30,Enriched,XGBoost,0.06810264640492036,0.05361115178725351
-upstream discharge,Loing – Épisy,available,1281,79,Base,Elastic net,0.19742761468058279,0.16128699245090938
+station rain,Lunain – Épisy,missing,1,0,Enriched,Elastic net,0.827454629580675,
+station rain,Lunain – Épisy,missing,1,0,Enriched,Random forest,-0.02410694635156574,
+station rain,Lunain – Épisy,missing,1,0,Enriched,XGBoost,0.18805295272783096,
+upstream discharge,Seine – Paris,available,1454,64,Base,Elastic net,0.05988236152426407,0.03521589488115828
+upstream discharge,Seine – Paris,available,1454,64,Base,Random forest,0.17928712980549444,0.36987428564450875
+upstream discharge,Seine – Paris,available,1454,64,Base,XGBoost,0.17751113173313526,0.3341901288972855
+upstream discharge,Seine – Paris,available,1454,64,Enriched,Elastic net,0.08153029810291357,0.057704332204668085
+upstream discharge,Seine – Paris,available,1454,64,Enriched,Random forest,0.13189890689578498,0.25882866127407633
+upstream discharge,Seine – Paris,available,1454,64,Enriched,XGBoost,0.1431229126239808,0.19610296230581525
+upstream discharge,Loing – Épisy,available,1281,79,Base,Elastic net,0.19735928561744343,0.1613736370008072
 upstream discharge,Loing – Épisy,available,1281,79,Base,Random forest,0.35007901675717357,0.4633668513167387
 upstream discharge,Loing – Épisy,available,1281,79,Base,XGBoost,0.3372479920435233,0.4185409424810961
-upstream discharge,Loing – Épisy,available,1281,79,Enriched,Elastic net,0.387241406266837,0.4333728913440561
-upstream discharge,Loing – Épisy,available,1281,79,Enriched,Random forest,0.5060240783252127,0.6590114483894033
-upstream discharge,Loing – Épisy,available,1281,79,Enriched,XGBoost,0.4973541406781611,0.5680716983075922
-upstream discharge,Loing – Épisy,missing,409,0,Base,Elastic net,-0.021523427767528913,
-upstream discharge,Loing – Épisy,missing,409,0,Base,Random forest,0.03394040729840242,
+upstream discharge,Loing – Épisy,available,1281,79,Enriched,Elastic net,0.38646842327908415,0.43362590518474364
+upstream discharge,Loing – Épisy,available,1281,79,Enriched,Random forest,0.5072770818324756,0.6623274267069297
+upstream discharge,Loing – Épisy,available,1281,79,Enriched,XGBoost,0.5010914281391852,0.5948224411334917
+upstream discharge,Loing – Épisy,missing,409,0,Base,Elastic net,-0.02158405131162988,
+upstream discharge,Loing – Épisy,missing,409,0,Base,Random forest,0.0339404072984022,
 upstream discharge,Loing – Épisy,missing,409,0,Base,XGBoost,0.039363280214545715,
-upstream discharge,Loing – Épisy,missing,409,0,Enriched,Elastic net,0.011651673510064131,
-upstream discharge,Loing – Épisy,missing,409,0,Enriched,Random forest,-0.01819507640230067,
-upstream discharge,Loing – Épisy,missing,409,0,Enriched,XGBoost,0.029923303276039426,
-upstream discharge,Grand Morin – Pommeuse,available,309,12,Base,Elastic net,0.040107529107440865,0.06363600460970176
+upstream discharge,Loing – Épisy,missing,409,0,Enriched,Elastic net,0.013523796475701455,
+upstream discharge,Loing – Épisy,missing,409,0,Enriched,Random forest,-0.02098683287025005,
+upstream discharge,Loing – Épisy,missing,409,0,Enriched,XGBoost,0.02274162299957072,
+upstream discharge,Grand Morin – Pommeuse,available,309,12,Base,Elastic net,0.04555318309939438,0.06286907984238599
 upstream discharge,Grand Morin – Pommeuse,available,309,12,Base,Random forest,-0.0720370867185618,0.06603216478056917
 upstream discharge,Grand Morin – Pommeuse,available,309,12,Base,XGBoost,0.06736408849600162,0.11679998117472756
-upstream discharge,Grand Morin – Pommeuse,available,309,12,Enriched,Elastic net,0.09718982455271008,0.08404184157535521
-upstream discharge,Grand Morin – Pommeuse,available,309,12,Enriched,Random forest,0.18968126643015015,0.18228001977521036
-upstream discharge,Grand Morin – Pommeuse,available,309,12,Enriched,XGBoost,0.18698664281696098,0.21524215635344823
-upstream discharge,Yerres – Courtomer,missing,1017,34,Base,Elastic net,0.12774026726560872,0.09201658331897744
+upstream discharge,Grand Morin – Pommeuse,available,309,12,Enriched,Elastic net,0.09731137030287218,0.0840103949546579
+upstream discharge,Grand Morin – Pommeuse,available,309,12,Enriched,Random forest,0.18531941782382289,0.18740925397450225
+upstream discharge,Grand Morin – Pommeuse,available,309,12,Enriched,XGBoost,0.20383046022556028,0.23829510238878604
+upstream discharge,Yerres – Courtomer,missing,1017,34,Base,Elastic net,0.1294582785542322,0.09222182419170022
 upstream discharge,Yerres – Courtomer,missing,1017,34,Base,Random forest,0.14594437308421304,0.08002801134048054
 upstream discharge,Yerres – Courtomer,missing,1017,34,Base,XGBoost,0.15695367680256944,0.06524606730167015
-upstream discharge,Yerres – Courtomer,missing,1017,34,Enriched,Elastic net,0.1082725177225754,0.06556710975821212
-upstream discharge,Yerres – Courtomer,missing,1017,34,Enriched,Random forest,0.1583919487020331,0.09131402993113213
-upstream discharge,Yerres – Courtomer,missing,1017,34,Enriched,XGBoost,0.14454227047542034,0.062385505520165974
-upstream discharge,Lunain – Épisy,available,1602,54,Base,Elastic net,0.021469527087386475,0.11406666308140667
+upstream discharge,Yerres – Courtomer,missing,1017,34,Enriched,Elastic net,0.10850405281449371,0.0655911627027489
+upstream discharge,Yerres – Courtomer,missing,1017,34,Enriched,Random forest,0.1578178035125114,0.09322633030695571
+upstream discharge,Yerres – Courtomer,missing,1017,34,Enriched,XGBoost,0.1315135570755216,0.058696217524325855
+upstream discharge,Lunain – Épisy,available,1602,54,Base,Elastic net,0.021418690485578762,0.11410298715654621
 upstream discharge,Lunain – Épisy,available,1602,54,Base,Random forest,0.12472830864948015,0.2233631803888244
 upstream discharge,Lunain – Épisy,available,1602,54,Base,XGBoost,0.13503128620553861,0.2502691206472014
-upstream discharge,Lunain – Épisy,available,1602,54,Enriched,Elastic net,0.12189830775839383,0.2742954556806735
-upstream discharge,Lunain – Épisy,available,1602,54,Enriched,Random forest,0.22222153176745418,0.31822035894243117
-upstream discharge,Lunain – Épisy,available,1602,54,Enriched,XGBoost,0.22449367345772842,0.3052697948665569
-upstream discharge,Lunain – Épisy,missing,4,0,Base,Elastic net,-1.8208721375454862,
+upstream discharge,Lunain – Épisy,available,1602,54,Enriched,Elastic net,0.12189734215248449,0.2736962349903952
+upstream discharge,Lunain – Épisy,available,1602,54,Enriched,Random forest,0.22641075631928465,0.3317763695276704
+upstream discharge,Lunain – Épisy,available,1602,54,Enriched,XGBoost,0.22937185437255825,0.3467259595304548
+upstream discharge,Lunain – Épisy,missing,4,0,Base,Elastic net,-1.8218369995356034,
 upstream discharge,Lunain – Épisy,missing,4,0,Base,Random forest,-0.7410260528789077,
 upstream discharge,Lunain – Épisy,missing,4,0,Base,XGBoost,-0.8344033128714152,
-upstream discharge,Lunain – Épisy,missing,4,0,Enriched,Elastic net,-0.9309866093936152,
-upstream discharge,Lunain – Épisy,missing,4,0,Enriched,Random forest,-1.7813776692767513,
-upstream discharge,Lunain – Épisy,missing,4,0,Enriched,XGBoost,-1.3400645766386656,
+upstream discharge,Lunain – Épisy,missing,4,0,Enriched,Elastic net,-0.8965884668746045,
+upstream discharge,Lunain – Épisy,missing,4,0,Enriched,Random forest,-1.6520082094808974,
+upstream discharge,Lunain – Épisy,missing,4,0,Enriched,XGBoost,-1.0432059258523716,

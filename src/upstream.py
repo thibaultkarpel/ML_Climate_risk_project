@@ -2,8 +2,8 @@
 
 Daily mean discharge of one or two gauges upstream of each site, from the same source and with the same quality rule
 as the supplied record (Hub'Eau hydrometry API, `obs_elab`, QmnJ; validated and good values only). For each site the
-upstream index is U(t) = Σ Q_i(t) / Σ median_i over its upstream gauges (training medians, 1995–2014), missing if any
-of them is missing. The predictors use U(t−1) and U(t−2), known at 00:00 on t like the local flow of t−1. The Yerres at
+upstream index is U(t) = Σ Q_i(t) / Σ median_i over its available upstream gauges (training medians, 1995–2014), missing
+only when no upstream gauge reports. The predictors use U(t−1) and U(t−2), known at 00:00 on t like the local flow of t−1. The Yerres at
 Courtomer has no usable gauge upstream, so its upstream predictors are always missing (the models handle missing values).
 """
 import gzip
@@ -88,13 +88,19 @@ def upstream_table(up):
 
 
 def upstream_index(up):
-    """U(site, day) = Σ Q_i / Σ median_i over the site's upstream gauges (training medians); missing if any gauge is
-    missing, and always missing for a site without upstream gauge. Long table code_site, date, up."""
+    """U(site, day) = Σ Q_i / Σ median_i over the site's available upstream gauges (training medians); missing only when
+    no upstream gauge reports, and always missing for a site without upstream gauge. Long table code_site, date, up."""
     W = up.pivot(index="date", columns="code", values="q").reindex(DAYS)
     med = W.loc[W.index < VAL_START].median()
     parts = []
     for s in SITE_ORDER:
         codes = UPSTREAM[s]
-        u = W[codes].sum(axis=1, min_count=len(codes)) / med[codes].sum() if codes else pd.Series(np.nan, index=DAYS)
+        if codes:
+            sub = W[codes]
+            num = sub.sum(axis=1, min_count=1)
+            den = sub.notna().mul(med[codes], axis=1).sum(axis=1).replace(0, np.nan)
+            u = num / den
+        else:
+            u = pd.Series(np.nan, index=DAYS)
         parts.append(pd.DataFrame({"code_site": s, "date": DAYS, "up": u.to_numpy()}))
     return pd.concat(parts, ignore_index=True)

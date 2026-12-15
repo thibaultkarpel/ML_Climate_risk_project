@@ -11,19 +11,19 @@ Y95,Base,Random forest,2 days,13,3,0.7692307692307693,0.23076923076923078
 Y95,Base,XGBoost,≥ 3 days,26,0,1.0,0.4230769230769231
 Y95,Base,XGBoost,1 day,25,8,0.2,0.2
 Y95,Base,XGBoost,2 days,13,3,0.6923076923076923,0.46153846153846156
-Y95,Enriched,Logistic (elastic net),≥ 3 days,26,0,0.9615384615384616,0.5384615384615384
+Y95,Enriched,Logistic (elastic net),≥ 3 days,26,0,0.9615384615384616,0.5769230769230769
 Y95,Enriched,Logistic (elastic net),1 day,25,8,0.2,0.2
 Y95,Enriched,Logistic (elastic net),2 days,13,3,0.6923076923076923,0.38461538461538464
-Y95,Enriched,Random forest,≥ 3 days,26,0,1.0,0.2692307692307692
+Y95,Enriched,Random forest,≥ 3 days,26,0,1.0,0.34615384615384615
 Y95,Enriched,Random forest,1 day,25,8,0.12,0.12
 Y95,Enriched,Random forest,2 days,13,3,0.7692307692307693,0.15384615384615385
-Y95,Enriched,XGBoost,≥ 3 days,26,0,1.0,0.7307692307692307
-Y95,Enriched,XGBoost,1 day,25,8,0.28,0.28
-Y95,Enriched,XGBoost,2 days,13,3,0.7692307692307693,0.38461538461538464
+Y95,Enriched,XGBoost,≥ 3 days,26,0,1.0,0.5769230769230769
+Y95,Enriched,XGBoost,1 day,25,8,0.2,0.2
+Y95,Enriched,XGBoost,2 days,13,3,0.7692307692307693,0.23076923076923078
 Y99,–,Persistence,≥ 3 days,5,0,1.0,0.0
 Y99,–,Persistence,2 days,3,1,0.6666666666666666,0.0
 Y99,–,Persistence,1 day,5,2,0.0,0.0
-Y99,Base,Logistic (elastic net),≥ 3 days,5,0,1.0,0.4
+Y99,Base,Logistic (elastic net),≥ 3 days,5,0,1.0,0.6
 Y99,Base,Logistic (elastic net),2 days,3,1,0.6666666666666666,0.3333333333333333
 Y99,Base,Logistic (elastic net),1 day,5,2,0.0,0.0
 Y99,Base,Random forest,≥ 3 days,5,0,1.0,0.0
@@ -33,11 +33,11 @@ Y99,Base,XGBoost,≥ 3 days,5,0,0.6,0.4
 Y99,Base,XGBoost,2 days,3,1,0.6666666666666666,0.0
 Y99,Base,XGBoost,1 day,5,2,0.0,0.0
 Y99,Enriched,Logistic (elastic net),≥ 3 days,5,0,1.0,0.4
-Y99,Enriched,Logistic (elastic net),2 days,3,1,0.6666666666666666,0.6666666666666666
+Y99,Enriched,Logistic (elastic net),2 days,3,1,0.3333333333333333,0.0
 Y99,Enriched,Logistic (elastic net),1 day,5,2,0.2,0.2
 Y99,Enriched,Random forest,≥ 3 days,5,0,1.0,0.4
 Y99,Enriched,Random forest,2 days,3,1,0.6666666666666666,0.0
 Y99,Enriched,Random forest,1 day,5,2,0.0,0.0
 Y99,Enriched,XGBoost,≥ 3 days,5,0,1.0,0.4
-Y99,Enriched,XGBoost,2 days,3,1,0.3333333333333333,0.0
+Y99,Enriched,XGBoost,2 days,3,1,0.6666666666666666,0.0
 Y99,Enriched,XGBoost,1 day,5,2,0.0,0.0

@@ -72,8 +72,8 @@ Four models: persistence $\hat Q(t)=Q(t-1)$, elastic net, random forest and XGBo
 
 \begin{itemize}
 \item \textbf{The subject's predictors already beat persistence}: XGBoost by 15\,\% on all days and on high-flow days. In validation, adding station rain raises the high-flow skill (8 to 14\,\%), while the month alone lowers it (Table~\ref{tab:abl}).
-\item \textbf{Non-linearity matters}: both tree ensembles beat the elastic net, which gains only 9–10\,\% with the base set. \textbf{Our extensions improve every model on average}, by 3–9 points on all days and 4–7 on high-flow days; the enriched random forest is best (+20\,\%).
-\item \textbf{The gain is not uniform, and it needs complete upstream data} (Appendix Figure~\ref{fig:skill_site}). It is largest on the Loing (XGBoost, high-flow skill 42 to 57\,\%) and nil on the Yerres, which has no upstream gauge. At Paris validation and test disagree: the enriched set turns a high-flow skill of $-10$\,\% into +15\,\% in validation, but lowers it from +33 to +17\,\% in test. Upstream discharge is missing on 30 of the 64 high-flow test days there. On those days the enriched XGBoost keeps 5\,\% of skill against 32\,\% for the base one; on the other 34 the two are close (32 and 35\,\%).
+\item \textbf{Non-linearity matters}: both tree ensembles beat the elastic net, which gains only 9–10\,\% with the base set. \textbf{Our extensions improve every model on average}, by 3–9 points on all days and 4–8 on high-flow days; the enriched random forest is best (+20\,\%).
+\item \textbf{The gain is not uniform, and it needs complete upstream data} (Appendix Figure~\ref{fig:skill_site}). It is largest on the Loing (XGBoost, high-flow skill 42 to 60\,\%) and nil on the Yerres, which has no upstream gauge. At Paris validation and test disagree: the enriched set turns a high-flow skill of $-10$\,\% into +22\,\% in validation, but lowers it from +33 to +20\,\% in test. The Marne upstream gauge is missing on 30 of the 64 high-flow test days there (leaving only the Seine gauge): on those days enriched XGBoost keeps 10\,\% of skill against 32\,\% for the base one, whereas on the 34 days with both gauges the two are close (32 and 35\,\%).
 \item \textbf{Robust but short-sighted.} Tree models beat persistence in every year 2015–2019 (+13 to +21\,\%). A one-day publication delay raises all errors by 60\,\% but keeps the skill; at a 3-day lead, high-flow skill turns negative for every model.
 \end{itemize}
 
@@ -102,21 +102,21 @@ Four models: persistence $\hat Q(t)=Q(t-1)$, elastic net, random forest and XGBo
 \end{figure}
 
 \begin{itemize}
-\item \textbf{At $Y_{95}$ every model beats persistence} on every year-block bootstrap resample (PR-AUC +0.10 to +0.15 for the trees). Base XGBoost anticipates 34\,\% of the 64 episodes, the enriched one 48\,\%, at the cost of 17–21 false-alarm episodes against 12 for persistence. This gain depends on the model: the elastic net also improves (30 to 38\,\%), but the random forest, whose cut-off is higher with the enriched set, anticipates fewer (27 to 19\,\%).
+\item \textbf{At $Y_{95}$ every model beats persistence} in all five test years (PR-AUC +0.11 to +0.15 for the trees). Base XGBoost anticipates 34\,\% of the 64 episodes (17 false-alarm episodes against 12 for persistence); enriched XGBoost, whose frozen F1 cut-off is higher (0.49 vs 0.36), anticipates 36\,\% while cutting false alarms to 11. The elastic net improves anticipation (30 to 39\,\%), whereas the random forest, also at a higher cut-off, anticipates fewer (27 to 22\,\%).
 \item \textbf{$Y_{99}$ cannot rank the models}: 13 test episodes, and the 90\,\% intervals of the PR-AUC gain include zero for every model.
-\item \textbf{Rebalancing does not help.} SMOTE, undersampling and class weights (training only) bring no meaningful gain in PR-AUC ($-0.07$ to $+0.01$) and inflate probabilities unless corrected (Appendix Table~\ref{tab:rebal}). Exceedance days are consecutive days of the same few floods: interpolating between them adds no information, and the cut-off already absorbs the class imbalance.
+\item \textbf{Rebalancing does not help.} SMOTE (on standardised features), undersampling and class weights (training only) bring no meaningful gain in PR-AUC ($-0.08$ to $+0.01$) and inflate probabilities unless corrected (Appendix Table~\ref{tab:rebal}). Exceedance days are consecutive days of the same few floods: interpolating between them adds no information, and the cut-off already absorbs the class imbalance.
 \end{itemize}
 
 \textbf{Which episodes are missed, and why?} (Table~\ref{tab:dur}). At $Y_{95}$, most misses are episodes of \emph{one valid day} (20 of the 24 missed by base XGBoost). Persistence raises its alarm the day after a first exceedance, so it cannot detect them: hence its 44\,\% ($Y_{95}$) and 46\,\% ($Y_{99}$) of missed episodes. But few of them are real one-day spikes: of the 25, only 9 are isolated. Thirteen touch a day \emph{reported} above $u_{95}$ but rejected by the quality rule, and 10 are followed by another exceedance within a week: they are often the visible part of a longer flood. Eight had no forecast at all, for lack of a valid recent discharge. Extending the scoring to the whole merged flood changes little (base XGBoost detects 43 episodes instead of 40, persistence 39 instead of 36).
 
-On floods of three days or more, where the data are complete, nearly every model raises an alarm on each, and the question is when: XGBoost anticipates 42\,\% of them with the base set and 73\,\% with the enriched one, which sees the rise upstream first. At $Y_{99}$ the 13 episodes are too few for such comparisons. Finally, with the same 7-day merging, the quality rule rejects 52 floods above $u_{95}$ in the test period, 29 of them with no valid exceedance within a week: these are absent from our evaluation.
+On floods of three days or more, where the data are complete, nearly every model raises an alarm on each, and the question is when: XGBoost anticipates 42\,\% of them with the base set and 58\,\% with the enriched one, which sees the rise upstream first. At $Y_{99}$ the 13 episodes are too few for such comparisons. Finally, with the same 7-day merging, the quality rule rejects 52 floods above $u_{95}$ in the test period, 29 of them with no valid exceedance within a week: these are absent from our evaluation.
 
 \begin{table}[h]\centering
 \caption{Test episodes by duration of their first run of valid days: number (in brackets: with no forecast possible, an input value missing) and share detected / anticipated.}\label{tab:dur}
 \tab{tab_dur}
 \end{table}
 
-\textbf{The cut-off is a decision, not a statistic.} F1 weighs a missed exceedance day and a false alarm equally. Choosing the cut-off by F2 instead (a missed day weighs as much as four false alarms) changes the operating point a lot: base XGBoost then anticipates 66\,\% of the $Y_{95}$ episodes instead of 34\,\%, but with 50 false-alarm episodes instead of 17 (Appendix Table~\ref{tab:cut}). With F2 the enriched XGBoost anticipates about as many (67\,\%, 47 false alarms): the advantage of the extra data depends on the cut-off. The same probabilities can serve a cautious or a sparing warning policy; the choice belongs to whoever bears the cost of a missed flood and of a needless alert.
+\textbf{The cut-off is a decision, not a statistic.} F1 weighs a missed exceedance day and a false alarm equally. Choosing the cut-off by F2 instead (a missed day weighs as much as four false alarms) changes the operating point a lot: base XGBoost then anticipates 66\,\% of the $Y_{95}$ episodes instead of 34\,\%, but with 50 false-alarm episodes instead of 17 (Appendix Table~\ref{tab:cut}). With F2 the enriched XGBoost anticipates 70\,\% (54 false alarms): at F1 the extra data mainly cut false alarms (17 to 11), while at F2 they raise anticipation. The same probabilities can serve a cautious or a sparing warning policy; the choice belongs to whoever bears the cost of a missed flood and of a needless alert.
 
 % ======================================================================================================
 \section{Part 3 — Exposure in Paris 13\textsuperscript{e} and the 1910 flood}
@@ -168,14 +168,14 @@ On the 21 good-quality days (all but one before the main rise) the models do sli
 
 \subsection*{Decision memo}
 
-\textbf{What the model can support.} A one-day-ahead forecast of daily discharge that beats persistence by 15–20\,\%, and an alarm (XGBoost) that anticipates one third (subject predictors) to one half (enriched set) of the moderate high-flow episodes ($Y_{95}$). It is a screening tool for the next day, not a flood warning: it says nothing about water levels, extent or damage.
+\textbf{What the model can support.} A one-day-ahead forecast of daily discharge that beats persistence by 15–20\,\%, and an alarm (XGBoost) that anticipates about one third of the moderate high-flow episodes ($Y_{95}$) at the F1 cut-off—cutting false alarms from 17 to 11 with the enriched set—and up to 70\,\% under a more cautious F2 policy. It is a screening tool for the next day, not a flood warning: it says nothing about water levels, extent or damage.
 
 \textbf{Where it fails.}
 \begin{itemize}
 \item \emph{Rare floods.} $Y_{99}$ episodes are too few (13 in five years) to tell any model from persistence; beyond two days ahead the skill on high flows vanishes.
 \item \emph{Unprecedented floods.} On the 1910 flood the models lag the rise like persistence: without rain observations and upstream flows, a rise is only seen once it has begun.
 \item \emph{Missing data.} The quality rule removes many flood days: 29 test floods are absent from the evaluation, and many missed episodes are fragments of longer floods. Adding the lower-quality values to training brings 30\,\% more $Y_{95}$ days but mixed results (high-flow skill falls in validation and rises in test, PR-AUC barely moves; Table~\ref{tab:qual}). They cannot repair the evaluation, which must stay on clean data.
-\item \emph{Gaps in the inputs.} When rain or upstream discharge is missing the model still answers, but with less information. At Paris, the enriched model loses almost all its high-flow skill on days without upstream data, where the base model keeps it: in operation, switch to the base model when the upstream gauges are silent.
+\item \emph{Gaps in the inputs.} When rain or upstream discharge is missing the model still answers, but with less information. At Paris, even when one upstream gauge (Seine at Alfortville) remains active while the Marne gauge is silent, the enriched model drops to 10\,\% high-flow skill against 32\,\% for the base one: in operation, fall back to the base model whenever an upstream gauge is silent.
 \end{itemize}
 
 \textbf{The alarm threshold must be chosen by the user.} The same model anticipates 34\,\% of the $Y_{95}$ episodes with 17 false alarms (F1 cut-off) or 66\,\% with 50 (F2). This trade-off is a policy choice that depends on the cost of a missed flood relative to a needless alert; a model delivered without it is incomplete.
@@ -183,7 +183,7 @@ On the 21 good-quality days (all but one before the main rise) the models do sli
 \textbf{What we tested, and what it changed.}
 \begin{itemize}
 \item \emph{Local rain is poorly represented} by one gauge up to 21\,km away. Kriging the departmental network gives a rain value at each river gauge almost every day, and improves high-flow skill slightly in validation (+1 point).
-\item \emph{Upstream discharge is the most useful extra data}: in validation it adds more skill than kriged rain, and the two together raise the episodes anticipated by XGBoost from 34\,\% to 48\,\% in test. The gain is clear on the Loing but not at Paris, where it did not carry over from validation to test. These are validated archive values: in real time, provisional upstream data would make the gain an upper bound.
+\item \emph{Upstream discharge is the most useful extra data}: in validation it adds more skill than kriged rain, and the two together lift XGBoost's test $Y_{95}$ PR-AUC from 0.89 to 0.92 while cutting F1 false alarms from 17 to 11 (and raising anticipation on $\geq 3$-day floods from 42\,\% to 58\,\%). The gain is clear on the Loing but not at Paris, where it did not carry over from validation to test when the Marne gauge went silent. These are validated archive values: in real time, provisional upstream data would make the gain an upper bound.
 \item \emph{Events, not days.} Scoring merged episodes, and whether the alarm comes before the onset, is what separates a model from persistence; daily scores hide it.
 \item \emph{Rebalancing (SMOTE) brought nothing}; we keep the natural prevalence.
 \end{itemize}
@@ -223,7 +223,7 @@ On the 21 good-quality days (all but one before the main rise) the models do sli
 \end{table}
 
 \begin{table}[ht]\centering
-\caption{Rebalancing the training set (XGBoost, base predictors, test period). BSS: Brier skill score of the raw probabilities; mean probability to compare with the prevalence (4.0\,\%, 0.7\,\%).}\label{tab:rebal}
+\caption{Rebalancing the training set (XGBoost, base predictors, median-imputed so SMOTE can run on standardised features; test period). BSS: Brier skill score of the raw probabilities; mean probability to compare with the prevalence (4.0\,\%, 0.7\,\%).}\label{tab:rebal}
 \tab{tab_rebal}
 \end{table}
 

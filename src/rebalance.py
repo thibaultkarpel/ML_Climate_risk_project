@@ -19,6 +19,7 @@ from imblearn.over_sampling import SMOTE
 from imblearn.under_sampling import RandomUnderSampler
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import average_precision_score, brier_score_loss
+from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
 from .classify import alarm_calendar
@@ -32,14 +33,19 @@ def _sampler(kind, ratio):
     return RandomUnderSampler(sampling_strategy=ratio, random_state=0)
 
 
-def resample_by_site(X, y, site, kind, ratio):
-    """Apply a sampler separately within each site. A site whose positives already reach the ratio is unchanged."""
+def resample_by_site(X, y, site, kind, ratio, scaler=None):
+    """Apply a sampler separately within each site. A site whose positives already reach the ratio is unchanged.
+    For SMOTE, Euclidean k-NN distances are computed in standardised space (`scaler` fitted on training rows)."""
     parts = []
     for s in SITE_ORDER:
         m = site == s
         Xs, ys = X[m], y[m]
         if ys.sum() / max((ys == 0).sum(), 1) < ratio:
-            Xs, ys = _sampler(kind, ratio).fit_resample(Xs, ys)
+            if kind == "smote" and scaler is not None:
+                Xs_s, ys = _sampler(kind, ratio).fit_resample(scaler.transform(Xs), ys)
+                Xs = scaler.inverse_transform(Xs_s)
+            else:
+                Xs, ys = _sampler(kind, ratio).fit_resample(Xs, ys)
         parts.append((Xs, ys, np.full(len(ys), s)))
     return np.vstack([p[0] for p in parts]), np.concatenate([p[1] for p in parts]), np.concatenate([p[2] for p in parts])
 
@@ -64,10 +70,11 @@ def rebalancing_experiment(panel, tr, va, te, feats, xgb_params):
         imp = SimpleImputer(strategy="median").fit(tr[cols])
         (Xtr, Xva, Xte), (ytr, yva, yte), (s_tr, s_va, s_te) = [[g(f) for f in (tr, va, te)] for g in
             (lambda f: imp.transform(f[cols]), lambda f: f[f"y{k}"].astype(int).to_numpy(), lambda f: f.code_site.to_numpy())]
+        scaler = StandardScaler().fit(Xtr)
         pi_site = pd.Series(ytr).groupby(s_tr).mean()
 
         def fit_predict(kind=None, ratio=None, balanced=False):
-            X, y, s = (Xtr, ytr, s_tr) if kind is None else resample_by_site(Xtr, ytr, s_tr, kind, ratio)
+            X, y, s = (Xtr, ytr, s_tr) if kind is None else resample_by_site(Xtr, ytr, s_tr, kind, ratio, scaler=scaler)
             w = np.where(y == 1, len(y) / (2 * y.sum()), len(y) / (2 * (len(y) - y.sum()))) if balanced else None
             m = XGBClassifier(**XGB_FIXED, **xgb_params[k]).fit(_design(X, s), y, sample_weight=w)
             pi_s = pd.Series(0.5, index=SITE_ORDER) if balanced else pd.Series(y).groupby(s).mean()   # weighted prevalence

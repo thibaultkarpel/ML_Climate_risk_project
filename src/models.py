@@ -13,7 +13,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.impute import SimpleImputer
+from sklearn.impute import MissingIndicator, SimpleImputer
 from sklearn.linear_model import ElasticNet
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -32,9 +32,11 @@ def change(frame):
 
 
 def linear_pipeline(features, estimator):
-    """Median imputation (+ missing indicators) and standardisation of `features`, one-hot site, then `estimator`."""
+    """Median imputation and standardisation of `features`, unscaled non-redundant missing indicators, one-hot site, then `estimator`."""
+    ind_feats = [f for f in features if f != "lup_rel1"]    # missing iff lup_lag1 is missing (lq_lag1 is always present)
     pre = ColumnTransformer([
-        ("num", make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler()), features),
+        ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), features),
+        ("miss", MissingIndicator(features="missing-only", error_on_new=False), ind_feats),
         ("site", OneHotEncoder(handle_unknown="ignore"), ["code_site"]),
     ])
     return make_pipeline(pre, estimator)

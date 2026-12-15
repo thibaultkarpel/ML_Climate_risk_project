@@ -8,8 +8,8 @@ Y99,Base,Random forest,13,6,3,3,55
 Y95,Base,XGBoost,64,24,11,13,73
 Y99,Base,XGBoost,13,8,3,5,55
 Y95,Enriched,Logistic (elastic net),64,25,11,14,73
-Y99,Enriched,Logistic (elastic net),13,5,3,2,55
+Y99,Enriched,Logistic (elastic net),13,6,3,3,55
 Y95,Enriched,Random forest,64,25,11,14,73
 Y99,Enriched,Random forest,13,6,3,3,55
-Y95,Enriched,XGBoost,64,21,11,10,73
-Y99,Enriched,XGBoost,13,7,3,4,55
+Y95,Enriched,XGBoost,64,23,11,12,73
+Y99,Enriched,XGBoost,13,6,3,3,55
