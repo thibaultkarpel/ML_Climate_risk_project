@@ -73,7 +73,7 @@ Four models: persistence $\hat Q(t)=Q(t-1)$, elastic net, random forest and XGBo
 \begin{itemize}
 \item \textbf{The subject's predictors already beat persistence}: XGBoost by 15\,\% on all days and on high-flow days. In validation, adding station rain raises the high-flow skill (8 to 14\,\%), while the month alone lowers it (Table~\ref{tab:abl}).
 \item \textbf{Non-linearity matters}: both tree ensembles beat the elastic net, which gains only 9–10\,\% with the base set. \textbf{Our extensions improve every model on average}, by 3–9 points on all days and 4–7 on high-flow days; the enriched random forest is best (+20\,\%).
-\item \textbf{The gain is not uniform, and it needs complete upstream data.} It is largest on the Loing (XGBoost, high-flow skill 42 to 57\,\%) and nil on the Yerres, which has no upstream gauge. At Paris validation and test disagree: the enriched set turns a high-flow skill of $-10$\,\% into +15\,\% in validation, but lowers it from +33 to +17\,\% in test. Upstream discharge is missing on 30 of the 64 high-flow test days there. On those days the enriched XGBoost keeps 5\,\% of skill against 32\,\% for the base one; on the other 34 the two are close (32 and 35\,\%).
+\item \textbf{The gain is not uniform, and it needs complete upstream data} (Appendix Figure~\ref{fig:skill_site}). It is largest on the Loing (XGBoost, high-flow skill 42 to 57\,\%) and nil on the Yerres, which has no upstream gauge. At Paris validation and test disagree: the enriched set turns a high-flow skill of $-10$\,\% into +15\,\% in validation, but lowers it from +33 to +17\,\% in test. Upstream discharge is missing on 30 of the 64 high-flow test days there. On those days the enriched XGBoost keeps 5\,\% of skill against 32\,\% for the base one; on the other 34 the two are close (32 and 35\,\%).
 \item \textbf{Robust but short-sighted.} Tree models beat persistence in every year 2015–2019 (+13 to +21\,\%). A one-day publication delay raises all errors by 60\,\% but keeps the skill; at a 3-day lead, high-flow skill turns negative for every model.
 \end{itemize}
 
@@ -161,7 +161,12 @@ On the 21 good-quality days (all but one before the main rise) the models do sli
 
 % ======================================================================================================
 \clearpage
-\section{Decision memo}
+\appendix
+\section*{Appendix}
+\renewcommand{\thetable}{A\arabic{table}}\setcounter{table}{0}
+\renewcommand{\thefigure}{A\arabic{figure}}\setcounter{figure}{0}
+
+\subsection*{Decision memo}
 
 \textbf{What the model can support.} A one-day-ahead forecast of daily discharge that beats persistence by 15–20\,\%, and an alarm (XGBoost) that anticipates one third (subject predictors) to one half (enriched set) of the moderate high-flow episodes ($Y_{95}$). It is a screening tool for the next day, not a flood warning: it says nothing about water levels, extent or damage.
 
@@ -169,7 +174,7 @@ On the 21 good-quality days (all but one before the main rise) the models do sli
 \begin{itemize}
 \item \emph{Rare floods.} $Y_{99}$ episodes are too few (13 in five years) to tell any model from persistence; beyond two days ahead the skill on high flows vanishes.
 \item \emph{Unprecedented floods.} On the 1910 flood the models lag the rise like persistence: without rain observations and upstream flows, a rise is only seen once it has begun.
-\item \emph{Missing data.} The quality rule removes many flood days: 29 test floods are absent from the evaluation, and many missed episodes are fragments of longer floods. Adding the lower-quality values to training brings 30\,\% more $Y_{95}$ days but mixed results (high-flow skill falls in validation and rises in test, PR-AUC barely moves; Appendix Table~\ref{tab:qual}). They cannot repair the evaluation, which must stay on clean data.
+\item \emph{Missing data.} The quality rule removes many flood days: 29 test floods are absent from the evaluation, and many missed episodes are fragments of longer floods. Adding the lower-quality values to training brings 30\,\% more $Y_{95}$ days but mixed results (high-flow skill falls in validation and rises in test, PR-AUC barely moves; Table~\ref{tab:qual}). They cannot repair the evaluation, which must stay on clean data.
 \item \emph{Gaps in the inputs.} When rain or upstream discharge is missing the model still answers, but with less information. At Paris, the enriched model loses almost all its high-flow skill on days without upstream data, where the base model keeps it: in operation, switch to the base model when the upstream gauges are silent.
 \end{itemize}
 
@@ -194,36 +199,40 @@ On the 21 good-quality days (all but one before the main rise) the models do sli
 
 % ======================================================================================================
 \clearpage
-\appendix
-\section*{Appendix}
-\renewcommand{\thetable}{A\arabic{table}}\setcounter{table}{0}
-\renewcommand{\thefigure}{A\arabic{figure}}\setcounter{figure}{0}
+\subsection*{Supplementary tables and figures}
 
-\begin{table}[h]\centering
+\begin{table}[!ht]\centering
 \caption{Ablation (validation 2015–2019): XGBoost with nested predictor sets.}\label{tab:abl}
 \tab{tab_ablation}
 \end{table}
 
-\begin{table}[h]\centering
+\begin{figure}[!ht]\centering
+\includegraphics[width=0.90\textwidth]{fig_2_2_report.pdf}
+\caption{Test skill against persistence per site (2020–2024), on all test days (left) and high-flow days ($Q>u_{95}$, right), for base (dark) and enriched (light) predictors.}\label{fig:skill_site}
+\end{figure}
+
+\begin{table}[!ht]\centering
 \caption{Alarm cut-off chosen on validation by F1 or by F2 (a missed day weighs as much as four false alarms). Test period.}\label{tab:cut}
 \resizebox{\textwidth}{!}{\tab{tab_cutoff}}
 \end{table}
 
-\begin{table}[h]\centering
+\clearpage
+\begin{table}[ht]\centering
 \caption{Lower-quality discharge values (validated, qualified doubtful or not qualified) added to the training rows only. XGBoost, base predictors; scored on the clean validation and test rows. Last row: test PR-AUC difference with a 90\,\% year-block bootstrap interval.}\label{tab:qual}
 \resizebox{\textwidth}{!}{\tab{tab_quality}}
 \end{table}
 
-\begin{table}[h]\centering
+\begin{table}[ht]\centering
 \caption{Rebalancing the training set (XGBoost, base predictors, test period). BSS: Brier skill score of the raw probabilities; mean probability to compare with the prevalence (4.0\,\%, 0.7\,\%).}\label{tab:rebal}
 \tab{tab_rebal}
 \end{table}
 
-\begin{figure}[h]\centering
-\includegraphics[width=0.95\textwidth]{fig_3_1_report.pdf}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.90\textwidth]{fig_3_1_report.pdf}
 \caption{Precision–recall curves (top; dots: frozen cut-off) and reliability diagrams (bottom), base predictors, test period.}\label{fig:pr}
 \end{figure}
 
+\FloatBarrier
 \textbf{Reproducibility.} \texttt{analysis.ipynb} runs end to end in about ten minutes (Python 3.12, \texttt{requirements.txt}); it writes every table and figure to \texttt{results/}, from which this report is built. The data dictionary and join rules are at the end of the notebook.
 
 \end{document}
